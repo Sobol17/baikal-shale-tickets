@@ -149,7 +149,7 @@
                     </a>
                 </div>
 
-                <a class="profile-trigger" href="{{ route('guest.profile') }}" aria-label="Мой профиль" title="Мой профиль"
+                <a class="profile-trigger" data-menu-url="{{ route('guest.menu') }}" href="{{ route('guest.profile') }}" aria-label="Мой профиль" title="Мой профиль"
                     @unless(session('guest_email')) data-open-login aria-haspopup="dialog" @endunless>
                     <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="8" r="3.5"/><path d="M4.8 20a7.2 7.2 0 0 1 14.4 0"/></svg>
                 </a>

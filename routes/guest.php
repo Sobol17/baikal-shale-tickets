@@ -11,6 +11,7 @@ Route::prefix('guest')->name('guest.')->controller(GuestController::class)->grou
     Route::post('verify', 'verify')->middleware('throttle:12,10')->block()->name('verify');
     Route::view('received', 'guest.received')->name('received');
     Route::middleware(GuestSession::class)->group(function () {
+        Route::view('menu', 'guest.menu')->name('menu');
         Route::get('bookings', 'index')->name('bookings');
         Route::get('profile', 'profile')->name('profile');
         Route::post('profile', 'updateProfile')->name('profile.update');

@@ -1,3 +1,14 @@
+const mobileAccount = window.matchMedia('(max-width: 720px)');
+const profileLink = document.querySelector('.profile-trigger[data-menu-url]');
+if (profileLink && !profileLink.hasAttribute('data-open-login')) {
+    const profileUrl = profileLink.href;
+    const updateLink = () => {
+        profileLink.href = mobileAccount.matches ? profileLink.dataset.menuUrl : profileUrl;
+    };
+    updateLink();
+    mobileAccount.addEventListener('change', updateLink);
+}
+
 const dialog = document.querySelector('[data-login-dialog]');
 if (dialog && typeof dialog.showModal === 'function') {
     const email = dialog.querySelector('[data-email-form]');
@@ -14,7 +25,7 @@ if (dialog && typeof dialog.showModal === 'function') {
     trigger?.addEventListener('click', event => {
         if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
         event.preventDefault();
-        open('profile');
+        open(mobileAccount.matches ? 'menu' : 'profile');
     });
     if (dialog.hasAttribute('data-auto-open')) {
         dialog.removeAttribute('open');

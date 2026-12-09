@@ -34,7 +34,11 @@ class GuestController extends Controller
         $codes->verify($request->session(), (string) $code);
 
         $intended = $request->session()->pull('guest_return', route('guest.profile'));
-        $next = $request->input('destination') === 'profile' ? route('guest.profile') : $intended;
+        $next = match ($request->input('destination')) {
+            'profile' => route('guest.profile'),
+            'menu' => route('guest.menu'),
+            default => $intended,
+        };
 
         return $request->expectsJson() ? response()->json(['next' => $next]) : redirect($next);
     }

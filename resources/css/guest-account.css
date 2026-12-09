@@ -63,9 +63,6 @@ html:has(.access-dialog:modal) {overflow:hidden}
     .site-header .profile-trigger {grid-column:2;grid-row:1}
     .site-header .header-search {grid-column:1/-1;grid-row:2}
     .site-header .header-social-link {right:52px}.site-header .header-phone-link {right:96px}
-    .account-layout {grid-template-columns:minmax(0,1fr);gap:24px}
-    .account-menu {padding:14px}.account-menu nav {display:flex;flex-wrap:wrap}.account-menu form {margin-top:6px;padding-top:4px}
-    .account-email {margin:4px 0 8px}.account-menu nav a {font-size:.9rem}
 }
 @media(max-width:400px){.site-header .header-phone-link{display:none}}
 
@@ -150,13 +147,82 @@ html:has(.access-dialog:modal) {overflow:hidden}
     .account-content .button {width:100%}
     .profile-save {padding-top:18px}
 }
-@media(max-width:720px) {
-    .account-sheet .account-menu {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;padding:6px 6px 12px;border:0;border-bottom:1px solid var(--line);border-radius:17px 17px 0 0}
-    .account-sheet .account-email {margin:0 8px;font-size:14px}
-    .account-sheet .account-menu form {grid-column:2;grid-row:1;border:0;padding:0;margin:0}
-    .account-sheet .account-exit {width:44px;justify-content:center}
-    .account-sheet .account-exit span {display:none}
-    .account-sheet .account-menu nav {grid-column:1/-1;display:grid;grid-template-columns:0.8fr 1.2fr 1.3fr}
-    .account-sheet .account-menu nav a {font-size:13px;line-height:1.3;padding:6px 2px;text-align:center;justify-content:center;overflow-wrap:normal}
-    .sheet-header {padding-bottom:18px}
+
+.account-back {display:none}
+.sheet-heading .account-bar {display:contents}
+.account-index {max-width:560px}
+.account-index .account-menu {background:white}
+.account-index nav {gap:0}
+.account-index nav a {
+    min-height:58px;
+    justify-content:space-between;
+    gap:12px;
+    border-radius:0;
+    border-bottom:1px solid var(--line);
+    font-weight:550;
+}
+.account-index nav a::after {
+    content:"";
+    width:9px;
+    height:9px;
+    border:solid var(--muted);
+    border-width:2px 2px 0 0;
+    transform:rotate(45deg);
+    margin-right:6px;
+}
+.account-index .account-menu form {border:0}
+.account-index .account-exit {color:var(--brand)}
+@media (max-width:720px) {
+    body:has(.account-page) {background:white}
+    body:has(.account-page) > :is(.site-header,.footer),
+    .account-layout .account-menu,.account-page .sheet-back {display:none}
+    .app-container.account-page {
+        --edge:clamp(16px,5vw,24px);
+        width:100%;
+        max-width:none;
+        min-height:100dvh;
+        padding:env(safe-area-inset-top) 0 calc(24px + env(safe-area-inset-bottom));
+    }
+    .account-page .account-layout {display:block;border:0;border-radius:0;box-shadow:none}
+    .account-page .account-content {padding:0 var(--edge)}
+    .account-page .account-bar {
+        display:grid;
+        grid-template-columns:44px minmax(0,1fr) 44px;
+        align-items:center;
+        min-height:64px;
+        padding:8px;
+        background:white;
+        border-bottom:1px solid var(--line);
+    }
+    .account-bar .account-back {
+        display:grid;
+        place-items:center;
+        width:44px;
+        height:44px;
+        color:var(--brand);
+        border-radius:50%;
+    }
+    .account-back:active {background:var(--paper)}
+    .account-back:focus-visible {outline:2px solid var(--accent)}
+    .account-page .account-bar .account-title {
+        margin:0;
+        font-family:inherit;
+        font-size:18px;
+        font-weight:650;
+        line-height:1.35;
+        text-align:center;
+        text-wrap:balance;
+    }
+    .account-page .sheet-header {padding:0;margin-inline:calc(-1 * var(--edge))}
+    .account-page .sheet-heading {display:block}
+    .account-page .sheet-heading .booking-state {margin:18px var(--edge) 0}
+    .account-page :is(.profile-fields,.sheet-facts,.sheet-header + .stay-terms) {border-top:0}
+    .account-page .profile-fields {grid-template-columns:minmax(0,1fr);padding-block:24px}
+    .account-page .profile-save {border:0;padding:0}
+    .account-page .profile-save .button {width:100%;min-height:48px}
+    .account-page .trip-list {padding-block:20px}
+    .account-index .account-menu {padding:0 var(--edge);border:0}
+    .account-index .account-email {margin:24px 0 8px;color:var(--muted);font-weight:500}
+    .account-index nav a,.account-index .account-exit {padding-inline:0}
+    .account-index .account-exit {width:100%}
 }

@@ -59,3 +59,19 @@ it('returns from a unified trip summary to the matching list', function (int $da
 
     expect($response->getContent())->toMatch('~href="'.preg_quote($url, '~').'"\s+aria-current="page"~');
 })->with([[-1, 'paid', true], [1, 'cancelled', true], [0, 'pending_payment', false]]);
+
+it('opens the mobile account menu after sign-in and links each section back to it', function () {
+    $menu = route('guest.menu');
+    $this->get($menu)->assertRedirect(route('guest.login'));
+    $this->postJson(route('guest.code'), ['email' => 'mobile@example.test'])->assertOk();
+    $mail = Mail::mailer()->getSymfonyTransport()->messages()->last()->getOriginalMessage();
+    preg_match('/\b\d{6}\b/', $mail->getTextBody(), $match);
+    $this->postJson(route('guest.verify'), ['code' => $match[0], 'destination' => 'menu'])
+        ->assertOk()->assertJsonPath('next', $menu);
+
+    $page = $this->get($menu)->assertOk()->assertSee('Назад к экскурсиям')->assertSee('Выйти из кабинета');
+    foreach ([route('guest.profile'), route('guest.bookings'), route('guest.bookings', ['archive' => 1])] as $url) {
+        $page->assertSee('href="'.$url.'"', false);
+        $this->get($url)->assertOk()->assertSee('class="account-back" href="'.$menu.'"', false);
+    }
+});
