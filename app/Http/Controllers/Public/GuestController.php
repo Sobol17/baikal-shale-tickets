@@ -69,14 +69,27 @@ class GuestController extends Controller
         return view('guest.bookings', compact('bookings', 'manual', 'archive'));
     }
 
+    public function menu(): View
+    {
+        return view('guest.menu', $this->contactDetails());
+    }
+
     public function profile(): View
+    {
+        return view('guest.profile', $this->contactDetails());
+    }
+
+    private function contactDetails(): array
     {
         $email = session('guest_email');
         $profile = DB::table('guest_profiles')->where('email', $email)->first();
         $buyer = Booking::whereRaw('lower(customer_email) = ?', [$email])->latest('id')->first();
         $manual = Stay::where('source', 'manual')->whereRaw('lower(email) = ?', [$email])->latest('id')->first();
 
-        return view('guest.profile', ['name' => $profile?->name ?? $buyer?->customer_name ?? $manual?->name, 'phone' => $profile?->phone ?? $buyer?->customer_phone ?? $manual?->phone]);
+        return [
+            'name' => $profile?->name ?? $buyer?->customer_name ?? $manual?->name,
+            'phone' => $profile?->phone ?? $buyer?->customer_phone ?? $manual?->phone,
+        ];
     }
 
     public function updateProfile(Request $request): RedirectResponse

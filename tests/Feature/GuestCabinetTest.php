@@ -69,7 +69,10 @@ it('opens the mobile account menu after sign-in and links each section back to i
     $this->postJson(route('guest.verify'), ['code' => $match[0], 'destination' => 'menu'])
         ->assertOk()->assertJsonPath('next', $menu);
 
-    $page = $this->get($menu)->assertOk()->assertSee('Назад к экскурсиям')->assertSee('Выйти из кабинета');
+    $page = $this->get($menu)->assertOk()->assertSee('mobile@example.test')->assertSee('Выйти из кабинета')
+        ->assertSee('class="guest-identity" href="'.route('guest.profile').'"', false);
+    $this->post(route('guest.profile.update'), ['name' => 'Анна Петрова', 'phone' => '+7 900 000-00-00'])->assertSessionHasNoErrors();
+    $this->get($menu)->assertSee('Анна Петрова')->assertSee('+7 900 000-00-00');
     foreach ([route('guest.profile'), route('guest.bookings'), route('guest.bookings', ['archive' => 1])] as $url) {
         $page->assertSee('href="'.$url.'"', false);
         $this->get($url)->assertOk()->assertSee('class="account-back" href="'.$menu.'"', false);

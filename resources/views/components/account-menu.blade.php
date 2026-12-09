@@ -1,8 +1,11 @@
-@props(['active' => null])
+@props(['active' => null, 'index' => false])
 <aside class="account-menu">
-    <p class="account-email">{{ session('guest_email') }}</p>
+    @unless($index)
+        <p class="account-email">{{ session('guest_email') }}</p>
+    @endunless
     <nav aria-label="Разделы кабинета">
         @foreach (['profile' => ['Мой профиль', route('guest.profile')], 'bookings' => ['Предстоящие брони', route('guest.bookings')], 'archive' => ['История бронирований', route('guest.bookings', ['archive'=>1])]] as $key => [$label, $url])
+            @continue($index && $key === 'profile')
             <a href="{{ $url }}" @if($active === $key) aria-current="page" @endif>{{ $label }}</a>
         @endforeach
     </nav>

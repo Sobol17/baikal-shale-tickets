@@ -4,7 +4,7 @@
             <x-trip-card :title="$booking->excursion->title" :url="route('bookings.show', $booking)"
                 :image="$booking->excursion->cover_image_url" :date="$booking->excursion_date->format('d.m.Y')"
                 :guests="$booking->seats_count" :status="$booking->stay?->label() ?? $booking->status->label()"
-                :paid="$booking->isPaid() && !$booking->stay">
+                :total="$booking->totalCents()" :paid="$booking->isPaid() && !$booking->stay">
                 @if ($booking->canPay())
                     @include('guest.pay')
                 @endif
@@ -14,7 +14,7 @@
             @php($period = $stay->confirmed() ?? $stay)
             <x-trip-card title="Проживание в Шале" :url="route('guest.stay', $stay)" :image="asset('images/baikal-shalet.webp')"
                 :date="implode(' — ', array_map(fn ($day) => \Illuminate\Support\Carbon::parse($day)->format('d.m.Y'), [$period->arrival, $period->departure]))"
-                :guests="$stay->residents" :status="$stay->label()" />
+                :guests="$stay->residents" :total="$period->price_cents ?? null" :status="$stay->label()" />
         @endforeach
         @if ($bookings->isEmpty() && $manual->isEmpty())
             <div class="account-card empty-bookings"><h2>{{ $archive ? 'История бронирований пока пуста' : 'Предстоящих броней пока нет' }}</h2>

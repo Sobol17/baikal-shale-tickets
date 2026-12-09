@@ -3,7 +3,7 @@
     <div class="app-container account-page">
         @unless($integrated)
             <header class="account-bar">
-                <x-account-back :url="route('guest.menu')" label="Назад в кабинет" />
+                <x-account-back :url="route('guest.menu')" label="В кабинет" />
                 <h1 class="account-title">{{ $title }}</h1>
             </header>
         @endunless
@@ -21,10 +21,10 @@
                         <div class="sheet-heading">
                             <div class="account-bar">
                                 @if ($active === 'profile')
-                                    <x-account-back :url="route('guest.menu')" label="Назад в кабинет" />
+                                    <x-account-back :url="route('guest.menu')" label="В кабинет" />
                                 @else
                                     <x-account-back :url="route('guest.bookings', $active === 'archive' ? ['archive' => 1] : [])"
-                                        :label="$active === 'archive' ? 'Назад в историю бронирований' : 'Назад к предстоящим броням'" />
+                                        :label="$active === 'archive' ? 'Вернуться в историю' : 'Вернуться к бронированиям'" />
                                 @endif
                                 <h1 class="account-title">{{ $title }}</h1>
                             </div>
