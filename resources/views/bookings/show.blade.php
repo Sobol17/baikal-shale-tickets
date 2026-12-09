@@ -1,14 +1,13 @@
-<x-guest-shell title="Бронирование">
+<x-guest-shell :title="$booking->excursion->title">
     <section class="account-detail guest-detail">
         <a href="{{ route('guest.bookings') }}">← Мои бронирования</a>
         @include('guest.feedback')
-        <p class="kicker">Бронь {{ $booking->uuid }} · {{ $booking->excursion_date->format('d.m.Y') }}</p>
-        <h1 class="section-title">{{ $booking->excursion->title }}</h1>
         <div class="guest-columns">
             <article class="panel content-panel">
                 <h2>Ваша поездка</h2>
                 <dl class="guest-facts">
-                    <dt>Экскурсия</dt><dd>{{ $booking->excursion_date->format('d.m.Y') }}</dd>
+                    <dt>Номер брони</dt><dd>{{ $booking->uuid }}</dd>
+                    <dt>Дата экскурсии</dt><dd>{{ $booking->excursion_date->format('d.m.Y') }}</dd>
                     <dt>Место встречи</dt><dd>{{ $booking->excursion->meeting_point }}</dd>
                     <dt>Гости</dt><dd>{{ $booking->seats_count }} чел. · Взрослые {{ $booking->adult_tickets_count }}, дети {{ $booking->child_tickets_count }}</dd>
                     <dt>Почта бронирования</dt><dd>{{ $booking->customer_email }}</dd>
@@ -21,7 +20,7 @@
                 @endif
             </article>
             <article class="panel content-panel guest-cost">
-                <p class="kicker">{{ $booking->isPaid() ? 'Предоплата внесена' : ($booking->stay?->label() ?? $booking->status->label()) }}</p>
+                <p class="booking-state">{{ $booking->isPaid() ? 'Предоплата внесена' : ($booking->stay?->label() ?? $booking->status->label()) }}</p>
                 <h2>Оплата экскурсии</h2>
                 <dl class="guest-facts">
                     @if($booking->totalCents() !== null)

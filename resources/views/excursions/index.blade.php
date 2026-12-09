@@ -131,9 +131,7 @@
                                     <span class="meta-pill">детский {{ number_format($excursion->child_price_cents / 100, 0, ',', ' ') }} ₽</span>
                                 </div>
 
-                                @include('excursions.partials.booking-form', ['excursion' => $excursion])
-
-                                <a href="{{ route('excursions.show', $excursion) }}" class="button button--ghost">Подробнее</a>
+                                @include('excursions.partials.booking-form', ['excursion' => $excursion, 'detailsUrl' => route('excursions.show', $excursion)])
                             </div>
                         </article>
                     @endforeach

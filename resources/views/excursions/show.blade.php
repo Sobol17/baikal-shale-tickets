@@ -61,11 +61,11 @@
 
     <div class="app-container detail-layout">
         <section class="panel detail-hero">
-            <p class="kicker">{{ $excursion->season->label() }}</p>
             <h1>{{ $excursion->title }}</h1>
             <p class="lead">{{ $excursion->short_description }}</p>
 
             <div class="trip-facts">
+                <div><div class="fact-label">Сезон</div><div>{{ $excursion->season->label() }}</div></div>
                 <div>
                     <div class="fact-label">Длительность</div>
                     <div class="fact-value">{{ $excursion->duration_hours_label }}</div>

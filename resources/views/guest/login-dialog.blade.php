@@ -6,12 +6,11 @@
 <dialog id="guest-login" class="access-dialog" aria-labelledby="access-title" data-login-dialog
     @if($autoOpen) open data-auto-open @endif>
     <div class="access-head">
-        <span class="kicker">Байкал Шале · Кабинет гостя</span>
+        <h2 id="access-title">Вход в кабинет</h2>
         <a class="dialog-close" href="{{ route('home') }}" data-close aria-label="Закрыть окно">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
         </a>
     </div>
-    <h2 id="access-title">Вход в кабинет</h2>
     <form action="{{ route('guest.code') }}" method="post" data-email-form @if($codeStep) hidden @endif>
         @csrf
         <p>Введите почту, указанную при бронировании. Мы пришлём одноразовый код.</p>

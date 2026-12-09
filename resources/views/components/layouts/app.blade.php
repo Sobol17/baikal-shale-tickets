@@ -68,7 +68,6 @@
                     <img class="brand-logo__image" src="{{ asset('images/logo.webp') }}" alt="" aria-hidden="true">
                     <span class="brand-logo__text">
                         <span class="brand-logo__name">Байкал Шале</span>
-                        <span class="brand-logo__caption">экскурсии и билеты</span>
                     </span>
                 </a>
 

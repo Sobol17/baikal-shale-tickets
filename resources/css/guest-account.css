@@ -8,7 +8,9 @@
 html:has(.access-dialog:modal) {overflow:hidden}
 .access-head,.account-exit {display:flex;align-items:center;justify-content:space-between;gap:12px}
 .access-dialog h2,.account-title {color:var(--brand);font-family:Georgia,serif;font-weight:500;line-height:1.15}
-.access-dialog h2 {font-size:2rem;margin:16px 0}
+.access-dialog h2 {font-size:clamp(1.5rem,6vw,2rem);margin:0}
+.access-head {margin-bottom:16px}
+.dialog-close {flex-shrink:0}
 .access-dialog form,.profile-form {display:grid;gap:16px}
 .access-dialog form p,.profile-form>p,.empty-bookings p {color:var(--muted);line-height:1.55}
 .access-dialog label,.profile-form label {display:grid;gap:6px;font-weight:600}
@@ -16,7 +18,8 @@ html:has(.access-dialog:modal) {overflow:hidden}
 .otp-input {font-variant-numeric:tabular-nums;letter-spacing:.22em}
 .access-dialog a[data-change-email] {text-decoration:underline;text-underline-offset:3px}
 .access-error:not(:empty),.profile-form small {margin-top:12px;color:var(--danger)}
-.account-layout {display:grid;grid-template-columns:clamp(210px,23vw,270px) minmax(0,1fr);gap:clamp(24px,4vw,60px);align-items:start;padding-block:clamp(24px,5vw,64px)}
+.account-page {padding-block:clamp(24px,4vw,48px)}
+.account-layout {display:grid;grid-template-columns:clamp(210px,23vw,270px) minmax(0,1fr);gap:clamp(24px,4vw,60px);align-items:start}
 .account-menu {border:1px solid var(--line);border-radius:16px;background:#f8f1e7;padding:22px}
 .account-email {font-weight:650;margin:6px 0 18px;overflow-wrap:anywhere}
 .account-menu nav {display:grid;gap:4px}
@@ -26,12 +29,12 @@ html:has(.access-dialog:modal) {overflow:hidden}
 .account-menu form {border-top:1px solid var(--line);margin-top:16px;padding-top:8px}
 .account-exit {justify-content:start;cursor:pointer}
 .account-content {min-width:0}
-.account-title {font-size:clamp(2rem,4vw,3.1rem);margin:6px 0 24px}
-.account-card {background:#fffbf5;border:1px solid var(--line);padding:clamp(20px,4vw,34px);border-radius:16px}
+.account-title {font-size:clamp(2rem,4vw,3.1rem);margin:0 0 24px;overflow-wrap:anywhere}
+.account-card {background:white;border:1px solid var(--line);padding:clamp(20px,4vw,34px);border-radius:16px}
 .account-card h2 {font-size:1.3rem;font-weight:650}
 .profile-form {max-width:680px}.profile-form label {max-width:450px}.profile-form .button,.empty-bookings .button {justify-self:start}
 .empty-bookings p {margin:8px 0 20px}
-.account-content .guest-trip {margin:0 0 16px}.account-detail h1 {overflow-wrap:anywhere}
+.account-detail h1 {overflow-wrap:anywhere}
 :is(.profile-trigger,.access-dialog a,.access-dialog button,.account-menu a,.account-exit):focus-visible {outline:3px solid #9c692f;outline-offset:3px}
 @media(max-width:980px) and (min-width:721px){.site-header .site-header__inner {grid-template-columns:auto minmax(0,1fr) 44px}.site-header .site-contacts{display:none}}
 @media(max-width:720px){
@@ -45,3 +48,24 @@ html:has(.access-dialog:modal) {overflow:hidden}
     .account-email {margin:4px 0 8px}.account-menu nav a {font-size:.9rem}
 }
 @media(max-width:400px){.site-header .header-phone-link{display:none}}
+
+.trip-list {display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+.trip-card {
+    display:flex;align-items:center;gap:20px;padding:20px;
+    background:white;border:1px solid var(--line);border-radius:16px;
+    box-shadow:0 3px 10px rgb(55 37 24 / 4%);
+}
+.trip-card img {width:clamp(100px,12vw,144px);height:112px;object-fit:cover;border-radius:10px}
+.trip-info {flex:1;min-width:0;overflow-wrap:anywhere}
+.trip-info p {color:#60646b;font-size:14px}
+.trip-info h2 {font-size:18px;font-weight:650;line-height:1.35;margin:6px 0 12px}
+.booking-state {display:inline-block;border-radius:8px;padding:4px 10px;font-size:13px;font-weight:600;background:#f4eee5;color:#64432d}
+.booking-state.is-paid {background:#e3f3e9;color:#245c40}
+.trip-actions {display:grid;gap:8px;max-width:220px}
+.trip-actions .button {width:100%;min-height:44px;font-size:14px;padding:10px 14px}
+.trip-actions .button--ghost:hover {background:var(--paper)}
+@media(max-width:940px){
+    .trip-card {align-items:start;gap:14px;flex-wrap:wrap;padding:16px}
+    .trip-card img {width:80px;height:80px}
+    .trip-actions {flex-basis:100%;max-width:none}
+}

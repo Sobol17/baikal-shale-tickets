@@ -36,3 +36,15 @@ it('opens sign-in over the catalogue and takes the profile icon flow to the prof
         ->assertOk()->assertJsonPath('next', route('guest.profile'));
     $this->get(route('guest.profile'))->assertSee('Разделы кабинета')->assertSee('Выйти из кабинета')->assertDontSee('data-login-dialog', false);
 });
+
+it('shows one heading above the menu and gives previous bookings their own cards', function () {
+    $booking = Booking::factory()->create(['excursion_date' => today()->subWeek()]);
+    $this->withSession(['guest_email' => $booking->customer_email]);
+    $this->get(route('guest.profile'))->assertOk()
+        ->assertSeeInOrder(['<h1 class="account-title">Мой профиль</h1>', 'class="account-layout"', 'class="account-menu"'], false)
+        ->assertDontSee('Личный кабинет');
+    $this->get(route('guest.bookings', ['archive' => 1]))->assertOk()
+        ->assertSee('История бронирований')->assertSee('class="trip-card"', false)
+        ->assertSee($booking->excursion->title)->assertSee(route('bookings.show', $booking))
+        ->assertDontSee('class="kicker"', false);
+});

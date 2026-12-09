@@ -12,6 +12,9 @@
     <div class="alert alert--status">
         Бронирование этой экскурсии сейчас недоступно.
     </div>
+    @isset($detailsUrl)
+        <a href="{{ $detailsUrl }}" class="button button--ghost">Подробнее</a>
+    @endisset
 @else
 <form
     class="purchase-form"
@@ -84,6 +87,11 @@
         </p>
     @endif
 
-    <button class="button button--primary" type="submit">Забронировать</button>
+    <div class="purchase-actions">
+        <button class="button button--primary" type="submit">Забронировать</button>
+        @isset($detailsUrl)
+            <a href="{{ $detailsUrl }}" class="button button--ghost">Подробнее</a>
+        @endisset
+    </div>
 </form>
 @endif
