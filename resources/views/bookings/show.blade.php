@@ -1,4 +1,4 @@
-<x-guest-shell :title="$booking->excursion->title" :active="$booking->isArchived() ? 'archive' : 'bookings'" integrated>
+<x-guest-shell :title="$booking->excursion->title" :active="$booking->isArchived() ? 'archive' : 'bookings'" detail>
     <x-slot:status>
         <span @class(['booking-state', 'is-paid' => $booking->isPaid()])>
             {{ $booking->isPaid() ? 'Предоплата внесена' : ($booking->stay?->label() ?? $booking->status->label()) }}

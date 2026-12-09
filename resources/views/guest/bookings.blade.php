@@ -17,9 +17,13 @@
                 :guests="$stay->residents" :total="$period->price_cents ?? null" :status="$stay->label()" />
         @endforeach
         @if ($bookings->isEmpty() && $manual->isEmpty())
-            <div class="account-card empty-bookings"><h2>{{ $archive ? 'История бронирований пока пуста' : 'Предстоящих броней пока нет' }}</h2>
+            <div class="empty-bookings">
+                <h2>{{ $archive ? 'История бронирований пока пуста' : 'Предстоящих броней пока нет' }}</h2>
                 <p>{{ $archive ? 'Здесь появятся завершённые и отменённые поездки.' : 'Выберите экскурсию по Байкалу. После оформления бронь появится здесь.' }}</p>
-                @unless($archive)<a class="button button--primary" href="{{ route('home') }}">Выбрать экскурсию</a>@endunless</div>
+                @unless($archive)
+                    <a class="button button--primary" href="{{ route('home') }}">Выбрать экскурсию</a>
+                @endunless
+            </div>
         @endif
         {{ $bookings->links() }}
     </section>

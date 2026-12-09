@@ -37,14 +37,18 @@ it('opens sign-in over the catalogue and takes the profile icon flow to the prof
     $this->get(route('guest.profile'))->assertSee('Разделы кабинета')->assertSee('Выйти из кабинета')->assertDontSee('data-login-dialog', false);
 });
 
-it('places the profile heading inside the sheet and preserves the history list heading', function () {
+it('uses one account sheet for profile, empty upcoming bookings and history', function () {
     $booking = Booking::factory()->create(['excursion_date' => today()->subWeek()]);
     $this->withSession(['guest_email' => $booking->customer_email]);
     $this->get(route('guest.profile'))->assertOk()
         ->assertSeeInOrder(['class="account-menu"', 'class="account-content"', '<h1 class="account-title">Мой профиль</h1>', 'class="profile-form"'], false)
         ->assertDontSee('Личный кабинет');
+    $this->get(route('guest.bookings'))->assertOk()
+        ->assertSeeInOrder(['class="account-layout account-sheet"', 'class="account-menu"', 'class="account-content"', '<h1 class="account-title">Предстоящие брони</h1>', 'class="empty-bookings"'], false)
+        ->assertSee('Выбрать экскурсию')->assertDontSee('class="sheet-back"', false);
     $this->get(route('guest.bookings', ['archive' => 1]))->assertOk()
-        ->assertSeeInOrder(['<h1 class="account-title">История бронирований</h1>', 'class="account-menu"', 'class="trip-card"'], false)
+        ->assertSeeInOrder(['class="account-layout account-sheet"', 'class="account-menu"', 'class="account-content"', '<h1 class="account-title">История бронирований</h1>', 'class="trip-card"'], false)
+        ->assertDontSee('class="sheet-back"', false)
         ->assertSee($booking->excursion->title)->assertSee(route('bookings.show', $booking))
         ->assertDontSee('class="kicker"', false);
 });

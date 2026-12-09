@@ -1,4 +1,4 @@
-<x-guest-shell title="Мой профиль" active="profile" integrated>
+<x-guest-shell title="Мой профиль" active="profile">
     <form class="profile-form" method="post" action="{{ route('guest.profile.update') }}">
         @csrf
         <div class="profile-fields">
