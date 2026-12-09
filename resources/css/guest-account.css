@@ -11,8 +11,8 @@ html:has(.access-dialog:modal) {overflow:hidden}
 .access-dialog h2 {font-size:clamp(1.5rem,6vw,2rem);margin:0}
 .access-head {margin-bottom:16px}
 .dialog-close {flex-shrink:0}
-.access-dialog form,.profile-form {display:grid;gap:16px}
-.access-dialog form p,.profile-form>p,.empty-bookings p {color:var(--muted);line-height:1.55}
+.access-dialog form {display:grid;gap:16px}
+.access-dialog form p,.empty-bookings p {color:var(--muted);line-height:1.55}
 .access-dialog label,.profile-form label {display:grid;gap:6px;font-weight:600}
 .access-dialog input,.profile-form input {width:100%;min-height:46px;font-weight:400}
 .otp-input {font-variant-numeric:tabular-nums;letter-spacing:.22em}
@@ -32,9 +32,8 @@ html:has(.access-dialog:modal) {overflow:hidden}
 .account-title {font-size:clamp(2rem,4vw,3.1rem);margin:0 0 24px;overflow-wrap:anywhere}
 .account-card {background:white;border:1px solid var(--line);padding:clamp(20px,4vw,34px);border-radius:16px}
 .account-card h2 {font-size:1.3rem;font-weight:650}
-.profile-form {max-width:680px}.profile-form label {max-width:450px}.profile-form .button,.empty-bookings .button {justify-self:start}
+.empty-bookings .button {justify-self:start}
 .empty-bookings p {margin:8px 0 20px}
-.account-detail h1 {overflow-wrap:anywhere}
 :is(.profile-trigger,.access-dialog a,.access-dialog button,.account-menu a,.account-exit):focus-visible {outline:3px solid #9c692f;outline-offset:3px}
 @media(max-width:980px) and (min-width:721px){.site-header .site-header__inner {grid-template-columns:auto minmax(0,1fr) 44px}.site-header .site-contacts{display:none}}
 @media(max-width:720px){
@@ -68,4 +67,75 @@ html:has(.access-dialog:modal) {overflow:hidden}
     .trip-card {align-items:start;gap:14px;flex-wrap:wrap;padding:16px}
     .trip-card img {width:80px;height:80px}
     .trip-actions {flex-basis:100%;max-width:none}
+}
+
+/* Profile and booking details share a single surface with the account menu. */
+.account-sheet {
+    --gutter:clamp(20px,3vw,40px);
+    gap:0;align-items:stretch;background:white;border:1px solid var(--line);
+    border-radius:18px;box-shadow:0 4px 16px rgb(55 37 24 / 4%);
+}
+.account-sheet .account-menu {border:0;border-right:1px solid var(--line);border-radius:17px 0 0 17px;padding:var(--gutter) 18px}
+.account-sheet .account-email {margin:0 10px 20px;font-size:15px}
+.account-sheet .account-menu nav a,.account-sheet .account-exit {font-size:15px}
+.account-sheet .account-content {padding:var(--gutter);overflow-wrap:anywhere;container-type:inline-size}
+.sheet-header {padding-bottom:22px}
+.sheet-back {display:inline-flex;align-items:center;gap:8px;min-height:44px;margin:-10px 0 6px;color:var(--muted);font-size:14px;font-weight:550}
+.sheet-back:hover {color:var(--brand);text-decoration:underline;text-underline-offset:4px}
+.sheet-heading,.profile-save {display:flex;align-items:center;flex-wrap:wrap;gap:14px 24px}
+.sheet-heading {justify-content:space-between}
+.sheet-heading .account-title {font-size:clamp(26px,3vw,36px);margin:0;flex:1 1 300px;text-wrap:balance}
+.sheet-section,.profile-fields,.profile-save {border-top:1px solid var(--line);padding-block:24px}
+.sheet-section:last-child,.profile-save {padding-bottom:0}
+.sheet-section h2 {font-size:19px;font-weight:650;line-height:1.35;color:var(--brand)}
+.sheet-facts {display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:20px}
+.sheet-facts dt {display:flex;align-items:center;gap:8px;color:var(--muted);font-size:14px}
+.sheet-facts svg {width:18px;height:18px;stroke:currentColor;stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.sheet-facts dd {margin-top:6px;font-weight:600;line-height:1.45}
+.sheet-facts small {display:block;font-weight:400;font-size:14px}
+.trip-companions {grid-column:1/-1}
+.sheet-rows {display:grid;gap:10px;font-variant-numeric:tabular-nums}
+.sheet-rows>div {display:flex;justify-content:space-between;gap:8px 18px}
+.sheet-rows dt {color:var(--muted)}
+.sheet-rows dd {text-align:right}
+.trip-reference {font-size:14px}
+.trip-payment dl {margin-top:16px}
+.trip-payment dd {font-weight:650;flex-shrink:0;max-width:55%}
+.trip-payment form {margin-top:20px;text-align:right}
+.stay-terms,.stay-terms section {display:grid;gap:8px}
+.stay-terms section {margin-top:10px}
+.stay-terms h3 {font-weight:650}
+.stay-terms form {display:flex;flex-wrap:wrap;gap:10px}
+.stay-terms form:has(button) {margin-top:12px}
+.stay-terms label {flex-basis:100%}
+.stay-terms input[type=date] {display:block;padding:8px;border:1px solid var(--line);border-radius:8px}
+.stay-terms .button:not(.button--primary) {border:1px solid var(--line);color:var(--brand)}
+.stay-terms .button:not(.button--primary):hover {background:var(--paper)}
+.account-sheet .button {min-height:44px;white-space:normal}
+.account-sheet [role=status] {color:#245c40}
+.account-sheet [role=alert] {color:var(--danger)}
+.account-content>[role] {margin-bottom:16px}
+.profile-fields {display:grid;grid-template-columns:1.25fr 1fr;gap:20px;align-items:start;padding-block:30px}
+.profile-fields label {min-width:0;font-size:15px}
+.profile-fields input {min-width:0;font-size:16px;border-color:#b8afa7}
+.profile-fields small {margin:0}
+.profile-save {flex-direction:row-reverse;justify-content:space-between}
+@container (max-width:560px) {
+    .profile-fields,.sheet-facts {grid-template-columns:minmax(0,1fr);gap:16px}
+    .sheet-facts dd {margin-top:2px}
+    .trip-reference>div {display:block}
+    .trip-reference dd {text-align:left}
+    .sheet-section,.profile-fields {padding-block:18px}
+    .account-content .button {width:100%}
+    .profile-save {padding-top:18px}
+}
+@media(max-width:720px) {
+    .account-sheet .account-menu {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;padding:6px 6px 12px;border:0;border-bottom:1px solid var(--line);border-radius:17px 17px 0 0}
+    .account-sheet .account-email {margin:0 8px;font-size:14px}
+    .account-sheet .account-menu form {grid-column:2;grid-row:1;border:0;padding:0;margin:0}
+    .account-sheet .account-exit {width:44px;justify-content:center}
+    .account-sheet .account-exit span {display:none}
+    .account-sheet .account-menu nav {grid-column:1/-1;display:grid;grid-template-columns:0.8fr 1.2fr 1.3fr}
+    .account-sheet .account-menu nav a {font-size:13px;line-height:1.3;padding:6px 2px;text-align:center;justify-content:center;overflow-wrap:normal}
+    .sheet-header {padding-bottom:18px}
 }

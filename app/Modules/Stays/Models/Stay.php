@@ -31,6 +31,11 @@ class Stay extends Model
         return $this->terms()->occupying()->where('status', 'held')->latest('id')->first();
     }
 
+    public function isArchived(): bool
+    {
+        return $this->state === 'cancelled' || ($this->confirmed()?->departure ?? $this->departure) <= today('Asia/Irkutsk')->toDateString();
+    }
+
     public function currentState(): string
     {
         if (in_array($this->state, ['offered', 'payable'], true) && ! $this->held()) {

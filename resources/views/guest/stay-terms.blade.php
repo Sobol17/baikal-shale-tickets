@@ -1,6 +1,6 @@
 @php($state = $stay->currentState())
 @php($held = $stay->held())
-<section class="panel content-panel">
+<section class="sheet-section stay-terms">
     <h2>{{ $stay->label() }}</h2>
     <p>Запрос номера в Шале · {{ $stay->arrival }} — {{ $stay->departure }} · Проживающих: {{ $stay->residents }}</p>
     @foreach (array_filter([$stay->confirmed(), $held]) as $terms)

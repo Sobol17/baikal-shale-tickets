@@ -60,11 +60,7 @@ class GuestController extends Controller
                 }
             })->orderBy('excursion_date', $archive ? 'desc' : 'asc')->paginate(20)->withQueryString();
         $manual = Stay::where('source', 'manual')->whereRaw('lower(email) = ?', [$email])->with('terms.rooms')
-            ->get()->filter(function (Stay $stay) use ($archive) {
-                $ended = $stay->state === 'cancelled' || ($stay->confirmed()?->departure ?? $stay->departure) <= today('Asia/Irkutsk')->toDateString();
-
-                return $ended === $archive;
-            });
+            ->get()->filter(fn (Stay $stay) => $stay->isArchived() === $archive);
 
         return view('guest.bookings', compact('bookings', 'manual', 'archive'));
     }

@@ -37,14 +37,25 @@ it('opens sign-in over the catalogue and takes the profile icon flow to the prof
     $this->get(route('guest.profile'))->assertSee('Разделы кабинета')->assertSee('Выйти из кабинета')->assertDontSee('data-login-dialog', false);
 });
 
-it('shows one heading above the menu and gives previous bookings their own cards', function () {
+it('places the profile heading inside the sheet and preserves the history list heading', function () {
     $booking = Booking::factory()->create(['excursion_date' => today()->subWeek()]);
     $this->withSession(['guest_email' => $booking->customer_email]);
     $this->get(route('guest.profile'))->assertOk()
-        ->assertSeeInOrder(['<h1 class="account-title">Мой профиль</h1>', 'class="account-layout"', 'class="account-menu"'], false)
+        ->assertSeeInOrder(['class="account-menu"', 'class="account-content"', '<h1 class="account-title">Мой профиль</h1>', 'class="profile-form"'], false)
         ->assertDontSee('Личный кабинет');
     $this->get(route('guest.bookings', ['archive' => 1]))->assertOk()
-        ->assertSee('История бронирований')->assertSee('class="trip-card"', false)
+        ->assertSeeInOrder(['<h1 class="account-title">История бронирований</h1>', 'class="account-menu"', 'class="trip-card"'], false)
         ->assertSee($booking->excursion->title)->assertSee(route('bookings.show', $booking))
         ->assertDontSee('class="kicker"', false);
 });
+
+it('returns from a unified trip summary to the matching list', function (int $days, string $status, bool $archive) {
+    $booking = Booking::factory()->create(['excursion_date' => today('Asia/Irkutsk')->addDays($days), 'status' => $status]);
+    $url = route('guest.bookings', $archive ? ['archive' => 1] : []);
+    $response = $this->withSession(['guest_email' => $booking->customer_email])->get(route('bookings.show', $booking))
+        ->assertOk()
+        ->assertSeeInOrder(['class="account-content"', 'class="sheet-back" href="'.$url.'"', '<h1', 'Дата экскурсии', 'Оплата экскурсии', $booking->uuid], false)
+        ->assertDontSee('guest-columns');
+
+    expect($response->getContent())->toMatch('~href="'.preg_quote($url, '~').'"\s+aria-current="page"~');
+})->with([[-1, 'paid', true], [1, 'cancelled', true], [0, 'pending_payment', false]]);

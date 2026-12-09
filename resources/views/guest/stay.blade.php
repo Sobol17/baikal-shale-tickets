@@ -1,5 +1,4 @@
-<x-guest-shell title="Проживание в Шале">
-    <section class="account-detail"><a href="{{ route('guest.bookings') }}">← Мои бронирования</a>
-        @include('guest.feedback') @include('guest.stay-terms')
-    </section>
+<x-guest-shell title="Проживание в Шале" :active="$stay->isArchived() ? 'archive' : 'bookings'" integrated>
+    @include('guest.feedback')
+    @include('guest.stay-terms')
 </x-guest-shell>

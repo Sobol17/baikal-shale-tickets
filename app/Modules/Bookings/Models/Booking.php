@@ -65,6 +65,11 @@ class Booking extends Model
         return $this->hasOne(Stay::class);
     }
 
+    public function isArchived(): bool
+    {
+        return $this->status === BookingStatus::Cancelled || $this->excursion_date->toDateString() < today('Asia/Irkutsk')->toDateString();
+    }
+
     public function canPay(): bool
     {
         return $this->excursion_date->toDateString() >= today('Asia/Irkutsk')->toDateString() && in_array($this->status, [BookingStatus::PendingPayment, BookingStatus::Failed], true)
