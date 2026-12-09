@@ -15,14 +15,14 @@
         @csrf
         <p>Введите адрес электронной почты. Мы пришлём на него одноразовый код для входа.</p>
         <label>Электронная почта<input class="form-control" type="email" name="email" required autocomplete="email" value="{{ old('email', $challenge['email'] ?? '') }}"></label>
-        <button class="button button--primary">Получить код</button>
+        <button class="button button--primary"><span>Получить код</span></button>
     </form>
     <form action="{{ route('guest.verify') }}" method="post" data-code-form @unless($codeStep) hidden @endunless>
         @csrf
         <input type="hidden" name="destination" value="intended">
         <p>Введите код из письма для <strong data-mail>{{ $challenge['email'] ?? '' }}</strong>.</p>
         <label>Одноразовый код<input class="form-control otp-input" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" required></label>
-        <button class="button button--primary">Войти</button>
+        <button class="button button--primary"><span>Войти</span></button>
         <a data-change-email href="{{ route('guest.login', ['change' => 1]) }}">Изменить почту или запросить код снова</a>
     </form>
     <p class="access-error" role="alert" data-error>{{ $autoOpen ? $errors->first() : '' }}</p>

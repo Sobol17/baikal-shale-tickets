@@ -45,8 +45,6 @@ if (dialog && typeof dialog.showModal === 'function') {
         if (button.disabled) return;
         button.disabled = true;
         form.setAttribute('aria-busy', 'true');
-        const label = button.textContent;
-        button.textContent = form === email ? 'Отправляем…' : 'Проверяем…';
         error.textContent = '';
         try {
             const response = await fetch(form.action, {method: 'POST', body: new FormData(form), headers: {Accept: 'application/json'}});
@@ -65,7 +63,6 @@ if (dialog && typeof dialog.showModal === 'function') {
             error.textContent = failure instanceof TypeError ? 'Не удалось связаться с сервером. Проверьте соединение.' : failure.message;
         } finally {
             button.disabled = false;
-            button.textContent = label;
             form.removeAttribute('aria-busy');
         }
     });

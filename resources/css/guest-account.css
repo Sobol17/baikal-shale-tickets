@@ -15,6 +15,27 @@ html:has(.access-dialog:modal) {overflow:hidden}
 .access-dialog form p,.empty-bookings p {color:var(--muted);line-height:1.55}
 .access-dialog label,.profile-form label {display:grid;gap:6px;font-weight:600}
 .access-dialog input,.profile-form input {width:100%;min-height:46px;font-weight:400}
+.access-dialog form[aria-busy="true"] button {
+    position:relative;
+    cursor:progress;
+}
+.access-dialog form[aria-busy="true"] button span {opacity:0}
+.access-dialog form[aria-busy="true"] button::after {
+    content:"";
+    position:absolute;
+    inset:0;
+    margin:auto;
+    width:20px;
+    height:20px;
+    border:2px solid rgb(255 255 255 / 35%);
+    border-top-color:currentColor;
+    border-radius:50%;
+    animation:login-spin .75s linear infinite;
+}
+@keyframes login-spin {to {transform:rotate(1turn)}}
+@media (prefers-reduced-motion:reduce) {
+    .access-dialog form[aria-busy="true"] button::after {animation:none}
+}
 .otp-input {font-variant-numeric:tabular-nums;letter-spacing:.22em}
 .access-dialog a[data-change-email] {text-decoration:underline;text-underline-offset:3px}
 .access-error:not(:empty),.profile-form small {margin-top:12px;color:var(--danger)}
