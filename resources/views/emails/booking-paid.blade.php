@@ -1,4 +1,4 @@
-<h1>Бронирование подтверждено</h1>
+<h1>Предоплата за экскурсию подтверждена</h1>
 
 <p>{{ $booking->customer_name }}, предоплата 10% прошла успешно.</p>
 
@@ -8,12 +8,14 @@
     Количество билетов: <strong>{{ $booking->seats_count }}</strong><br>
     Взрослые: <strong>{{ $booking->adult_tickets_count }}</strong><br>
     Дети: <strong>{{ $booking->child_tickets_count }}</strong><br>
-    Полная стоимость: <strong>{{ number_format($price->fullPriceCents / 100, 0, ',', ' ') }} ₽</strong><br>
-    Внесённая предоплата 10%: <strong>{{ number_format($booking->amount_cents / 100, 0, ',', ' ') }} ₽</strong><br>
-    Остаток к оплате: <strong>{{ number_format(($price->fullPriceCents - $booking->amount_cents) / 100, 0, ',', ' ') }} ₽</strong><br>
-    Место встречи: <strong>{{ $booking->excursion->meeting_point }}</strong>
+    @if($booking->totalCents()!==null) Полная стоимость: <strong>{{ number_format($booking->totalCents() / 100, 0, ',', ' ') }} ₽</strong><br>
+    @endif Внесённая предоплата 10%: <strong>{{ number_format($booking->amount_cents / 100, 0, ',', ' ') }} ₽</strong><br>
+    @if($booking->totalCents()!==null) Остаток к оплате: <strong>{{ number_format(($booking->totalCents() - $booking->amount_cents) / 100, 0, ',', ' ') }} ₽</strong><br>
+    @endif Место встречи: <strong>{{ $booking->excursion->meeting_point }}</strong>
 </p>
 
+@if($booking->stay)<p>{{ $booking->stay->label() }}. Проживание оплачивается при заселении.</p>@endif
+<p><a href="{{ route('bookings.show',$booking) }}">Открыть бронь</a></p>
 <p><strong>Оставшуюся сумму нужно оплатить лично перед началом экскурсии.</strong></p>
 
 @if ($booking->excursion->rules)

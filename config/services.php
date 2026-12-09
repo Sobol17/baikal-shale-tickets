@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'reservations' => ['email' => env('RESERVATION_EMAIL', 'info@baikalvisa.ru')],
 
     /*
     |--------------------------------------------------------------------------

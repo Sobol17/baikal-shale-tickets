@@ -17,7 +17,7 @@ class Excursion extends Model
     use HasFactory;
 
     protected $fillable = [
-        'title',
+        'allows_stay', 'title',
         'slug',
         'season',
         'short_description',
@@ -36,7 +36,7 @@ class Excursion extends Model
     protected function casts(): array
     {
         return [
-            'adult_price_cents' => 'integer',
+            'allows_stay' => 'boolean', 'adult_price_cents' => 'integer',
             'child_price_cents' => 'integer',
             'booking_starts_on' => 'date',
             'booking_ends_on' => 'date',
@@ -69,6 +69,13 @@ class Excursion extends Model
 
             return $formattedHours.' '.$this->durationHoursUnit($hours);
         });
+    }
+
+    public function canBookOn(string $date): bool
+    {
+        return $this->status === ExcursionStatus::Active && $date >= today('Asia/Irkutsk')->toDateString()
+            && $this->booking_starts_on && $this->booking_ends_on
+            && $date >= $this->booking_starts_on->toDateString() && $date <= $this->booking_ends_on->toDateString();
     }
 
     public function scopeActive(Builder $query): Builder

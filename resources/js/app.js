@@ -238,8 +238,10 @@ window.bookingCheckout = ({
     childPriceCents,
     adultTicketsCount,
     childTicketsCount,
+    requestStay = false,
     initialCompanions = [],
 }) => ({
+    requestStay,
     adultPriceCents: Number(adultPriceCents),
     childPriceCents: Number(childPriceCents),
     adultTicketsCount: Number(adultTicketsCount),

@@ -31,7 +31,7 @@
             'url' => $canonical,
             'priceCurrency' => 'RUB',
             'price' => number_format($offerPriceCents / 100, 2, '.', ''),
-            'availability' => $excursion->booking_ends_on && ! $excursion->booking_ends_on->isBefore(today())
+            'availability' => $excursion->booking_ends_on && $excursion->booking_ends_on->toDateString() >= today('Asia/Irkutsk')->toDateString()
                 ? 'https://schema.org/InStock'
                 : 'https://schema.org/OutOfStock',
         ],

@@ -8,33 +8,6 @@ use App\Modules\Notifications\Mail\BookingPaidMail;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Mail;
 
-function bookingPayload(Excursion $excursion, ?string $date = null, int $adultTickets = 1, int $childTickets = 1): array
-{
-    $seatsCount = $adultTickets + $childTickets;
-    $companions = [];
-
-    for ($index = 1; $index < $seatsCount; $index++) {
-        $companions[] = [
-            'last_name' => 'Petrov',
-            'first_name' => 'Guest '.$index,
-        ];
-    }
-
-    return [
-        'excursion_id' => $excursion->id,
-        'excursion_date' => $date ?? today()->addDay()->toDateString(),
-        'adult_tickets_count' => $adultTickets,
-        'child_tickets_count' => $childTickets,
-        'companions' => $companions,
-        'customer_last_name' => 'Petrov',
-        'customer_first_name' => 'Ivan',
-        'customer_middle_name' => '',
-        'customer_email' => 'ivan@example.com',
-        'customer_phone' => '+79990000000',
-        'terms_accepted' => '1',
-    ];
-}
-
 it('creates a guest group booking and confirms it through fake payment gateway', function (): void {
     Mail::fake();
     Config::set('services.payments.default', 'fake');

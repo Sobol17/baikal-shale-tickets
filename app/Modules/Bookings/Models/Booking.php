@@ -5,11 +5,13 @@ namespace App\Modules\Bookings\Models;
 use App\Modules\Bookings\Data\BookingStatus;
 use App\Modules\Excursions\Models\Excursion;
 use App\Modules\Payments\Models\Payment;
+use App\Modules\Stays\Models\Stay;
 use Database\Factories\BookingFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Booking extends Model
 {
@@ -17,7 +19,7 @@ class Booking extends Model
     use HasFactory;
 
     protected $fillable = [
-        'uuid',
+        'full_price_cents', 'adult_deposit_cents', 'child_deposit_cents', 'uuid',
         'excursion_id',
         'excursion_date',
         'customer_name',
@@ -51,6 +53,22 @@ class Booking extends Model
     public function excursion(): BelongsTo
     {
         return $this->belongsTo(Excursion::class);
+    }
+
+    public function totalCents(): ?int
+    {
+        return $this->full_price_cents;
+    }
+
+    public function stay(): HasOne
+    {
+        return $this->hasOne(Stay::class);
+    }
+
+    public function canPay(): bool
+    {
+        return $this->excursion_date->toDateString() >= today('Asia/Irkutsk')->toDateString() && in_array($this->status, [BookingStatus::PendingPayment, BookingStatus::Failed], true)
+            && (! $this->stay || in_array($this->stay->currentState(), ['payable', 'excursion_only'], true));
     }
 
     public function payments(): HasMany

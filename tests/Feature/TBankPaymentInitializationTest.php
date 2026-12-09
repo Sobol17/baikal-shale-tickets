@@ -38,6 +38,8 @@ it('initializes tbank payment with booking aware result urls and TLS verificatio
         'child_tickets_count' => 1,
         'seats_count' => 3,
         'amount_cents' => 25200,
+        'adult_deposit_cents' => 10100,
+        'child_deposit_cents' => 5000,
     ]);
     $payment = app(CreatePaymentAction::class)->handle($booking);
 
@@ -69,3 +71,15 @@ it('initializes tbank payment with booking aware result urls and TLS verificatio
     'system trust store' => [null, true],
     'T-Bank trust bundle' => ['/etc/ssl/certs/tbank-ca-bundle.pem', '/etc/ssl/certs/tbank-ca-bundle.pem'],
 ]);
+
+it('keeps historical prepayment intact when original ticket tariffs are unknown', function () {
+    Config::set('services.payments.default', 'tbank');
+    Config::set('services.tbank.api_url', 'https://securepay.tinkoff.ru');
+    Http::preventStrayRequests()->fake(['securepay.tinkoff.ru/v2/Init' => Http::response(['Success' => true, 'PaymentId' => '987', 'PaymentURL' => 'https://example.test/pay'])]);
+    $booking = Booking::factory()->create(['adult_tickets_count' => 1, 'child_tickets_count' => 1, 'amount_cents' => 50000]);
+    app(CreatePaymentAction::class)->handle($booking);
+    Http::assertSent(fn (Request $request) => count($request['Receipt']['Items']) === 1
+        && $request['Receipt']['Items'][0]['Amount'] === 50000
+        && $request['Receipt']['Items'][0]['Quantity'] === 1);
+    expect($booking->totalCents())->toBeNull();
+});

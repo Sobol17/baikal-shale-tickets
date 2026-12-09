@@ -1,9 +1,10 @@
 @php
     $startsOn = $excursion->booking_starts_on?->startOfDay();
     $endsOn = $excursion->booking_ends_on?->startOfDay();
-    $canBook = $startsOn !== null && $endsOn !== null && ! $endsOn->isBefore(today()) && ! $endsOn->isBefore($startsOn);
-    $initialDate = old('excursion_date', $startsOn?->isFuture() ? $startsOn->toDateString() : today()->toDateString());
-    $minDate = $startsOn?->isFuture() ? $startsOn->toDateString() : today()->toDateString();
+    $localToday = today('Asia/Irkutsk')->toDateString();
+    $canBook = $startsOn !== null && $endsOn !== null && $endsOn->toDateString() >= $localToday && ! $endsOn->isBefore($startsOn);
+    $initialDate = old('excursion_date', max($localToday, $startsOn?->toDateString()));
+    $minDate = max($localToday, $startsOn?->toDateString());
     $maxDate = $excursion->booking_ends_on?->toDateString();
 @endphp
 

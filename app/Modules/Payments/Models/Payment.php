@@ -15,7 +15,7 @@ class Payment extends Model
     use HasFactory;
 
     protected $fillable = [
-        'booking_id',
+        'terms_id', 'booking_id',
         'provider',
         'provider_payment_id',
         'amount_cents',

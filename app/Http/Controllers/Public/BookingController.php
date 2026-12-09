@@ -5,13 +5,11 @@ namespace App\Http\Controllers\Public;
 use App\Http\Controllers\Controller;
 use App\Modules\Bookings\Actions\CreateBookingAction;
 use App\Modules\Bookings\Models\Booking;
-use App\Modules\Excursions\Data\ExcursionStatus;
 use App\Modules\Excursions\Models\Excursion;
 use App\Modules\Payments\Actions\CreatePaymentAction;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Carbon;
 use Illuminate\Validation\ValidationException;
 
 class BookingController extends Controller
@@ -33,8 +31,7 @@ class BookingController extends Controller
         $excursion = Excursion::query()->findOrFail($data['excursion_id']);
 
         abort_unless(
-            $excursion->status === ExcursionStatus::Active
-            && $this->dateIsBookable($excursion, $data['excursion_date']),
+            $excursion->canBookOn($data['excursion_date']),
             404,
         );
 
@@ -65,6 +62,10 @@ class BookingController extends Controller
             'customer_middle_name' => ['nullable', 'string', 'max:255'],
             'customer_email' => ['required', 'email:rfc', 'max:255'],
             'customer_phone' => ['required', 'string', 'max:64'],
+            'request_stay' => ['sometimes', 'boolean'],
+            'arrival' => ['exclude_unless:request_stay,1', 'required', 'date_format:Y-m-d', 'after_or_equal:'.today('Asia/Irkutsk')->toDateString()],
+            'departure' => ['exclude_unless:request_stay,1', 'required', 'date_format:Y-m-d', 'after:arrival'],
+            'residents' => ['exclude_unless:request_stay,1', 'required', 'integer', 'min:1', 'max:999'],
             'terms_accepted' => ['accepted'],
         ]);
 
@@ -87,7 +88,11 @@ class BookingController extends Controller
             'adult_tickets_count' => (int) $data['adult_tickets_count'],
             'child_tickets_count' => (int) $data['child_tickets_count'],
             'seats_count' => $seatsCount,
+            'stay' => $request->boolean('request_stay') ? collect($data)->only(['arrival', 'departure', 'residents'])->all() : null,
         ]);
+        if ($booking->stay) {
+            return redirect()->route('guest.received');
+        }
         $payment = $createPayment->handle($booking);
 
         if (blank($payment->payment_url)) {
@@ -101,6 +106,8 @@ class BookingController extends Controller
 
     public function show(Booking $booking): View
     {
+        abort_unless(strtolower($booking->customer_email) === session('guest_email'), 404);
+
         return view('bookings.show', [
             'booking' => $booking->loadMissing('excursion', 'payments'),
         ]);
@@ -138,16 +145,5 @@ class BookingController extends Controller
         }
 
         return $seatsCount;
-    }
-
-    private function dateIsBookable(Excursion $excursion, string $date): bool
-    {
-        $excursionDate = Carbon::createFromFormat('Y-m-d', $date)->startOfDay();
-
-        return $excursion->booking_starts_on !== null
-            && $excursion->booking_ends_on !== null
-            && ! $excursionDate->isBefore(today())
-            && ! $excursionDate->isBefore($excursion->booking_starts_on->startOfDay())
-            && ! $excursionDate->isAfter($excursion->booking_ends_on->startOfDay());
     }
 }

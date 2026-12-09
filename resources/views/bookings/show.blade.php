@@ -1,59 +1,41 @@
 <x-layouts.app title="Бронирование" robots="noindex,nofollow">
-    <section class="app-container page-section">
-        <div class="panel content-panel narrow-panel">
-            @if (session('status'))
-                <div class="alert alert--status">
-                    {{ session('status') }}
-                </div>
-            @endif
-
-            <p class="kicker">Бронирование {{ $booking->uuid }}</p>
-            <h1 class="section-title">{{ $booking->excursion->title }}</h1>
-            <dl class="trip-facts">
-                <div>
-                    <dt class="fact-label">Статус</dt>
-                    <dd class="fact-value">{{ $booking->status->label() }}</dd>
-                </div>
-                <div>
-                    <dt class="fact-label">Дата</dt>
-                    <dd class="fact-value">{{ $booking->excursion_date->format('d.m.Y') }}</dd>
-                </div>
-                <div>
-                    <dt class="fact-label">Взрослые</dt>
-                    <dd class="fact-value">{{ $booking->adult_tickets_count }}</dd>
-                </div>
-                <div>
-                    <dt class="fact-label">Дети</dt>
-                    <dd class="fact-value">{{ $booking->child_tickets_count }}</dd>
-                </div>
-                <div>
-                    <dt class="fact-label">Всего билетов</dt>
-                    <dd class="fact-value">{{ $booking->seats_count }}</dd>
-                </div>
-                <div>
-                    <dt class="fact-label">Предоплата</dt>
-                    <dd class="fact-value">{{ number_format($booking->amount_cents / 100, 0, ',', ' ') }} ₽</dd>
-                </div>
-            </dl>
-
-            @if ($booking->companions)
-                <section class="passenger-list">
-                    <h2>Сопровождающие</h2>
-                    <div class="booking-person-list">
-                        @foreach ($booking->companions as $companion)
-                            <div class="booking-person-card">
-                                <div>
-                                    <strong>{{ $companion['last_name'] }} {{ $companion['first_name'] }}</strong>
-                                </div>
-                            </div>
-                        @endforeach
-                    </div>
-                </section>
-            @endif
-
-            @if ($booking->latestPayment()?->payment_url && $booking->status->value === 'pending_payment')
-                <a href="{{ $booking->latestPayment()->payment_url }}" class="button button--primary button-spaced-lg">Продолжить оплату</a>
-            @endif
+    <section class="app-container page-section guest-detail">
+        <a href="{{ route('guest.bookings') }}">← Мои бронирования</a>
+        @include('guest.feedback')
+        <p class="kicker">Бронь {{ $booking->uuid }} · {{ $booking->excursion_date->format('d.m.Y') }}</p>
+        <h1 class="section-title">{{ $booking->excursion->title }}</h1>
+        <div class="guest-columns">
+            <article class="panel content-panel">
+                <h2>Ваша поездка</h2>
+                <dl class="guest-facts">
+                    <dt>Экскурсия</dt><dd>{{ $booking->excursion_date->format('d.m.Y') }}</dd>
+                    <dt>Место встречи</dt><dd>{{ $booking->excursion->meeting_point }}</dd>
+                    <dt>Гости</dt><dd>{{ $booking->seats_count }} чел. · Взрослые {{ $booking->adult_tickets_count }}, дети {{ $booking->child_tickets_count }}</dd>
+                    <dt>Почта бронирования</dt><dd>{{ $booking->customer_email }}</dd>
+                </dl>
+                @if($booking->companions)
+                    <h3>Сопровождающие</h3>
+                    <ul>@foreach($booking->companions as $companion)
+                        <li>{{ $companion['last_name'] }} {{ $companion['first_name'] }}</li>
+                    @endforeach</ul>
+                @endif
+            </article>
+            <article class="panel content-panel guest-cost">
+                <p class="kicker">{{ $booking->isPaid() ? 'Предоплата внесена' : ($booking->stay?->label() ?? $booking->status->label()) }}</p>
+                <h2>Оплата экскурсии</h2>
+                <dl class="guest-facts">
+                    @if($booking->totalCents() !== null)
+                        <dt>Стоимость экскурсии</dt><dd>{{ number_format($booking->totalCents()/100,2,',',' ') }} ₽</dd>
+                    @endif
+                    <dt>{{ $booking->isPaid() ? 'Внесено онлайн' : 'Предоплата за экскурсию · 10%' }}</dt>
+                    <dd>{{ number_format($booking->amount_cents/100,2,',',' ') }} ₽</dd>
+                    @if($booking->totalCents() !== null)
+                        <dt>Перед экскурсией</dt><dd>{{ number_format(($booking->totalCents()-$booking->amount_cents)/100,2,',',' ') }} ₽</dd>
+                    @endif
+                </dl>
+                @if($booking->canPay()) @include('guest.pay') @endif
+            </article>
         </div>
+        @if($booking->stay) @include('guest.stay-terms',['stay'=>$booking->stay]) @endif
     </section>
 </x-layouts.app>

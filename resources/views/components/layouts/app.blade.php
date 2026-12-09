@@ -150,6 +150,7 @@
                     </a>
                 </div>
 
+                <a class="guest-nav" href="{{ route('guest.bookings') }}">Мои бронирования</a>
                 <address class="site-contacts">
                     <a class="site-contacts__phone" href="tel:+79397941808">+7 (939) 794-18-08</a>
                     <a class="site-contacts__email" href="mailto:info@baikalvisa.ru">info@baikalvisa.ru</a>

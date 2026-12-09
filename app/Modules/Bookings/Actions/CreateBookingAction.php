@@ -5,8 +5,8 @@ namespace App\Modules\Bookings\Actions;
 use App\Modules\Bookings\Data\BookingStatus;
 use App\Modules\Bookings\Models\Booking;
 use App\Modules\Bookings\Support\BookingPriceCalculator;
-use App\Modules\Excursions\Data\ExcursionStatus;
 use App\Modules\Excursions\Models\Excursion;
+use App\Modules\Notifications\ReservationNotices;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -27,17 +27,7 @@ class CreateBookingAction
                 ->findOrFail($data['excursion_id']);
 
             $excursionDate = Carbon::parse($data['excursion_date'])->startOfDay();
-            $bookingStartsOn = $excursion->booking_starts_on?->startOfDay();
-            $bookingEndsOn = $excursion->booking_ends_on?->startOfDay();
-
-            if (
-                $excursion->status !== ExcursionStatus::Active
-                || $bookingStartsOn === null
-                || $bookingEndsOn === null
-                || $excursionDate->isBefore(today())
-                || $excursionDate->isBefore($bookingStartsOn)
-                || $excursionDate->isAfter($bookingEndsOn)
-            ) {
+            if (! $excursion->canBookOn($data['excursion_date'])) {
                 throw ValidationException::withMessages([
                     'excursion_date' => 'Эта дата недоступна для бронирования.',
                 ]);
@@ -49,7 +39,7 @@ class CreateBookingAction
                 $data['child_tickets_count'],
             );
 
-            return Booking::query()->create([
+            $booking = Booking::query()->create([
                 'uuid' => (string) Str::uuid(),
                 'excursion_id' => $excursion->id,
                 'excursion_date' => $excursionDate->toDateString(),
@@ -60,9 +50,20 @@ class CreateBookingAction
                 'child_tickets_count' => $data['child_tickets_count'],
                 'companions' => $data['companions'] === [] ? null : $data['companions'],
                 'seats_count' => $data['seats_count'],
+                'full_price_cents' => $price->fullPriceCents, 'adult_deposit_cents' => $price->adultPrepaymentCents, 'child_deposit_cents' => $price->childPrepaymentCents,
                 'amount_cents' => $price->prepaymentCents,
                 'status' => BookingStatus::PendingPayment,
             ]);
+            $stay = null;
+            if (! empty($data['stay'])) {
+                if (! $excursion->allows_stay) {
+                    throw ValidationException::withMessages(['request_stay' => 'Запрос проживания недоступен для этой экскурсии.']);
+                }
+                $stay = $booking->stay()->create([...$data['stay'], 'source' => 'web', 'state' => 'requested', 'name' => $booking->customer_name, 'email' => $booking->customer_email, 'phone' => $booking->customer_phone, 'original_trip_date' => $data['excursion_date']]);
+            }
+            app(ReservationNotices::class)->send($stay ? 'Запрос номера в Шале принят' : 'Оформлена бронь экскурсии', $booking, $stay);
+
+            return $booking;
         });
     }
 }

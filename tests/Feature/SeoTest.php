@@ -72,7 +72,7 @@ it('marks checkout booking and payment pages as noindex', function (): void {
         ->assertOk()
         ->assertSee('<meta name="robots" content="noindex,nofollow">', false);
 
-    $this->get(route('bookings.show', $booking))
+    $this->withSession(['guest_email' => strtolower($booking->customer_email)])->get(route('bookings.show', $booking))
         ->assertOk()
         ->assertSee('<meta name="robots" content="noindex,nofollow">', false);
 

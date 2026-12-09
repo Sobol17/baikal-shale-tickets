@@ -1,0 +1,23 @@
+<?php
+
+use App\Modules\Bookings\Models\Booking;
+use Illuminate\Support\Facades\Mail;
+
+it('opens the intended booking after email verification and rejects other guests', function () {
+    $b = Booking::factory()->create(['customer_email' => 'Guest@Example.test']);
+    $this->get(route('bookings.show', $b))->assertRedirect(route('guest.login'));
+    $this->post(route('guest.code'), ['email' => 'guest@example.test'])->assertSessionHasNoErrors();
+    $mail = Mail::mailer()->getSymfonyTransport()->messages()->last()->getOriginalMessage();
+    preg_match('/\b\d{6}\b/', $mail->getTextBody(), $matches);
+    $this->post(route('guest.verify'), ['code' => $matches[0]])->assertRedirect(route('bookings.show', $b));
+    $this->get(route('bookings.show', $b))->assertOk()->assertSee($b->uuid);
+    $this->get(route('guest.bookings'))->assertOk()->assertSee($b->excursion->title);
+    $this->get(route('guest.profile'))->assertOk()->assertSee('guest@example.test');
+    $this->post(route('guest.profile.update'), ['name' => 'Анна', 'phone' => '123'])->assertSessionHasNoErrors();
+    $this->get(route('guest.profile'))->assertSee('Анна');
+    $this->post(route('guest.logout'));
+    $this->post(route('guest.verify'), ['code' => $matches[0]])->assertSessionHasErrors('code');
+    $this->withSession(['guest_email' => 'other@example.test'])->get(route('bookings.show', $b))->assertNotFound();
+    $this->post(route('guest.pay', $b))->assertNotFound();
+    $this->post(route('chalet.room'), ['name' => '1', 'capacity' => 2])->assertForbidden();
+});

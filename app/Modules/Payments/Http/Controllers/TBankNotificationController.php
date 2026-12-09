@@ -39,7 +39,7 @@ class TBankNotificationController extends Controller
             return response('PAYMENT_NOT_FOUND', 404);
         }
 
-        if (($payload['OrderId'] ?? null) !== $payment->booking->uuid) {
+        if (($payload['OrderId'] ?? null) !== ($payment->raw_request['OrderId'] ?? $payment->booking->uuid)) {
             return response('INVALID_ORDER', 422);
         }
 

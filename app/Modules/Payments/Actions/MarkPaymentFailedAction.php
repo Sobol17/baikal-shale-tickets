@@ -27,7 +27,7 @@ class MarkPaymentFailedAction
                 'failed_at' => $payment->failed_at ?? now(),
             ]);
 
-            $payment->booking()->update([
+            $payment->booking()->where('status', BookingStatus::PendingPayment)->whereDoesntHave('payments', fn ($q) => $q->where('id', '>', $payment->id))->update([
                 'status' => BookingStatus::Failed,
             ]);
 

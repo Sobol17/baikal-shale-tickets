@@ -1,5 +1,6 @@
 <?php
 
+use App\Modules\Excursions\Models\Excursion;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -47,4 +48,31 @@ expect()->extend('toBeOne', function () {
 function something()
 {
     // ..
+}
+
+function bookingPayload(Excursion $excursion, ?string $date = null, int $adultTickets = 1, int $childTickets = 1): array
+{
+    $seatsCount = $adultTickets + $childTickets;
+    $companions = [];
+
+    for ($index = 1; $index < $seatsCount; $index++) {
+        $companions[] = [
+            'last_name' => 'Petrov',
+            'first_name' => 'Guest '.$index,
+        ];
+    }
+
+    return [
+        'excursion_id' => $excursion->id,
+        'excursion_date' => $date ?? today()->addDay()->toDateString(),
+        'adult_tickets_count' => $adultTickets,
+        'child_tickets_count' => $childTickets,
+        'companions' => $companions,
+        'customer_last_name' => 'Petrov',
+        'customer_first_name' => 'Ivan',
+        'customer_middle_name' => '',
+        'customer_email' => 'ivan@example.com',
+        'customer_phone' => '+79990000000',
+        'terms_accepted' => '1',
+    ];
 }

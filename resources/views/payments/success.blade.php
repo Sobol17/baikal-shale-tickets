@@ -3,7 +3,7 @@
         <div class="panel content-panel result-panel">
             <p class="kicker">Оплата</p>
             <h1 class="section-title">Оплата принята</h1>
-            <p>Бронирование прошло успешно! Спасибо за покупку! Письмо с организационной информацией отправлено на указанный вами email.</p>
+            <p>Актуальный статус предоплаты и условия брони доступны в кабинете гостя.</p>
             @if ($booking)
                 <a href="{{ route('bookings.show', $booking) }}" class="button button--primary button-spaced">Подробнее</a>
             @else

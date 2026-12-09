@@ -34,6 +34,7 @@
         method="POST"
         action="{{ route('bookings.store') }}"
         x-data="bookingCheckout({
+            requestStay: @js((bool) old('request_stay')),
             adultPriceCents: {{ $excursion->adult_price_cents }},
             childPriceCents: {{ $excursion->child_price_cents }},
             adultTicketsCount: {{ $adultTicketsCount }},
@@ -170,7 +171,7 @@
                 <div class="field-grid field-grid--two field-grid-spaced">
                     <div class="form-field">
                         <label class="form-label" for="customer_email">Электронная почта <span class="required">*</span></label>
-                        <input class="form-control" id="customer_email" name="customer_email" type="email" value="{{ old('customer_email') }}" placeholder="Электронная почта" required>
+                        <input class="form-control" id="customer_email" name="customer_email" type="email" value="{{ old('customer_email',session('guest_email')) }}" placeholder="Электронная почта" required>
                         <p class="field-help">Электронные билеты будут отправлены на указанный адрес электронной почты.</p>
                     </div>
 
@@ -192,11 +193,22 @@
                     </div>
                 </div>
             </section>
+            @if($excursion->allows_stay)
+            <section class="panel content-panel">
+                <label class="checkbox-row"><input type="checkbox" name="request_stay" value="1" x-model="requestStay"> Запрос номера в Шале</label>
+                <fieldset x-show="requestStay" :disabled="!requestStay" x-cloak class="field-grid">
+                    <label>Заезд<input class="form-control" type="date" name="arrival" value="{{ old('arrival',$excursionDate) }}" :required="requestStay"></label>
+                    <label>Выезд<input class="form-control" type="date" name="departure" value="{{ old('departure') }}" :required="requestStay"></label>
+                    <label>Проживающих<input class="form-control" type="number" min="1" name="residents" :value="{{ old('residents') && is_numeric(old('residents')) ? (int)old('residents') : 'seatsCount' }}" :required="requestStay"></label>
+                    <p>Менеджер проверит наличие номера. Проживание оплачивается при заселении.</p>
+                </fieldset>
+            </section>
+            @endif
         </main>
 
         <aside class="panel checkout-summary">
             <div class="checkout-summary__body">
-                <h2>К оплате сейчас</h2>
+                <h2 x-text="requestStay ? 'После подтверждения номера' : 'К оплате сейчас'">К оплате сейчас</h2>
 
                 <div class="checkout-summary__primary">
                     <span>Предоплата 10%</span>
@@ -220,7 +232,7 @@
             </div>
 
             <div class="checkout-summary__footer">
-                <button class="button button--success" type="submit">Оплатить предоплату</button>
+                <button class="button button--success" type="submit" x-text="requestStay ? 'Отправить запрос' : 'Оплатить предоплату'">Оплатить предоплату</button>
 
                 <label class="checkbox-row">
                     <input type="checkbox" name="terms_accepted" value="1" @checked(old('terms_accepted')) required>

@@ -17,6 +17,7 @@ use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\TextColumn;
@@ -35,6 +36,7 @@ class ExcursionResource extends Resource
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
+            Toggle::make('allows_stay')->label('Запрос номера в Шале'),
             TextInput::make('title')->label('Название')->required()->maxLength(255),
             TextInput::make('slug')->label('Slug')->required()->unique(ignoreRecord: true)->maxLength(255),
             Select::make('season')->label('Сезон')->options(ExcursionSeason::options())->required(),
