@@ -10,7 +10,7 @@
 
 @php
     $siteName = 'Байкал Шале';
-    $title = trim((string) $title);
+    $title = request()->routeIs('guest.login') ? 'Вход в кабинет' : trim((string) $title);
     $metaTitle = str_contains(mb_strtolower($title), mb_strtolower($siteName))
         ? $title
         : "{$title} | {$siteName}";
@@ -35,7 +35,7 @@
         <meta name="csrf-token" content="{{ csrf_token() }}">
         <title>{{ $metaTitle }}</title>
         <meta name="description" content="{{ $metaDescription }}">
-        <meta name="robots" content="{{ $robots }}">
+        <meta name="robots" content="{{ request()->routeIs('guest.login') ? 'noindex,nofollow' : $robots }}">
         <link rel="canonical" href="{{ $canonicalUrl }}">
         <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="32x32">
         <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
@@ -150,13 +150,20 @@
                     </a>
                 </div>
 
-                <a class="guest-nav" href="{{ route('guest.bookings') }}">Мои бронирования</a>
+                <a class="profile-trigger" href="{{ route('guest.profile') }}" aria-label="Мой профиль" title="Мой профиль"
+                    @unless(session('guest_email')) data-open-login aria-haspopup="dialog" @endunless>
+                    <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="8" r="3.5"/><path d="M4.8 20a7.2 7.2 0 0 1 14.4 0"/></svg>
+                </a>
                 <address class="site-contacts">
                     <a class="site-contacts__phone" href="tel:+79397941808">+7 (939) 794-18-08</a>
                     <a class="site-contacts__email" href="mailto:info@baikalvisa.ru">info@baikalvisa.ru</a>
                 </address>
             </div>
         </header>
+
+        @unless(session('guest_email'))
+            @include('guest.login-dialog')
+        @endunless
 
         <main>
             {{ $slot }}

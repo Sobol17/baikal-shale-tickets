@@ -23,3 +23,16 @@ it('opens the intended booking after email verification and rejects other guests
     $this->post(route('guest.pay', $b))->assertNotFound();
     $this->post(route('chalet.room'), ['name' => '1', 'capacity' => 2])->assertForbidden();
 });
+
+it('opens sign-in over the catalogue and takes the profile icon flow to the profile', function () {
+    $this->get(route('guest.login'))->assertOk()->assertSee('data-auto-open', false)->assertSee('data-email-form', false);
+    $this->get(route('home'))->assertOk()->assertSee('data-open-login', false)->assertDontSee('open data-auto-open', false);
+    $email = 'profile@example.test';
+    $this->postJson(route('guest.code'), ['email' => $email])->assertOk()->assertJsonPath('email', $email);
+    $mail = Mail::mailer()->getSymfonyTransport()->messages()->last()->getOriginalMessage();
+    preg_match('/\b\d{6}\b/', $mail->getTextBody(), $match);
+    $this->postJson(route('guest.verify'), ['code' => 'invalid'])->assertUnprocessable();
+    $this->postJson(route('guest.verify'), ['code' => $match[0], 'destination' => 'profile'])
+        ->assertOk()->assertJsonPath('next', route('guest.profile'));
+    $this->get(route('guest.profile'))->assertSee('Разделы кабинета')->assertSee('Выйти из кабинета')->assertDontSee('data-login-dialog', false);
+});

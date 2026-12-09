@@ -1,5 +1,5 @@
-<x-layouts.app title="Бронирование" robots="noindex,nofollow">
-    <section class="app-container page-section guest-detail">
+<x-guest-shell title="Бронирование">
+    <section class="account-detail guest-detail">
         <a href="{{ route('guest.bookings') }}">← Мои бронирования</a>
         @include('guest.feedback')
         <p class="kicker">Бронь {{ $booking->uuid }} · {{ $booking->excursion_date->format('d.m.Y') }}</p>
@@ -38,4 +38,4 @@
         </div>
         @if($booking->stay) @include('guest.stay-terms',['stay'=>$booking->stay]) @endif
     </section>
-</x-layouts.app>
+</x-guest-shell>

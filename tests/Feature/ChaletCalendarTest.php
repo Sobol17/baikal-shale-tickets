@@ -124,3 +124,11 @@ it('guards combined capacity and sends the corrected reservation to the updated 
     Mail::assertQueued(ReservationNotice::class, fn ($m) => $m->hasTo('correct@example.test') && $m->link === route('guest.stay', $stay));
     $this->withSession(['guest_email' => 'correct@example.test'])->get(route('guest.bookings'))->assertSee(route('guest.stay', $stay));
 });
+
+it('separates the calendar, inventory and repair tasks', function () {
+    $page = 'filament.admin.pages.chalet-calendar';
+    $this->get(route($page))->assertOk()->assertSee('Занятость номеров')->assertDontSee('name="residents"', false);
+    $this->get(route($page, ['tab' => 'rooms']))->assertOk()->assertSee('Добавить номер')->assertDontSee('name="source"', false);
+    $this->get(route($page, ['tab' => 'manual']))->assertOk()->assertSee('Имя и фамилия')->assertSee('Число гостей');
+    $this->get(route($page, ['tab' => 'manual', 'kind' => 'maintenance']))->assertOk()->assertSee('Закрыть на ремонт')->assertDontSee('Имя и фамилия');
+});

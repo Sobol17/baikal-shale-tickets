@@ -1,12 +1,7 @@
-<x-layouts.app title="Мои бронирования" robots="noindex,nofollow">
-    <section class="app-container page-section">
-        <p class="kicker">Кабинет гостя</p>
-        <h1 class="section-title">Мои бронирования</h1>
-        <nav class="guest-tabs"><a href="{{ route('guest.bookings') }}"
-                @if (!$archive) aria-current="page" @endif>Предстоящие</a><a
-                href="{{ route('guest.bookings', ['archive' => 1]) }}"
-                @if ($archive) aria-current="page" @endif>Архив</a><a
-                href="{{ route('guest.profile') }}">Мой профиль</a></nav>
+<x-guest-shell :title="$archive ? 'Архив бронирований' : 'Предстоящие брони'" :active="$archive ? 'archive' : 'bookings'">
+    <section>
+        <p class="kicker">Мои бронирования</p>
+        <h1 class="account-title">{{ $archive ? 'Архив бронирований' : 'Предстоящие брони' }}</h1>
         @foreach ($bookings as $booking)
             <article class="panel guest-trip">
                 <div>
@@ -33,8 +28,10 @@
             </article>
         @endforeach
         @if ($bookings->isEmpty() && $manual->isEmpty())
-            <p>В этом разделе пока нет бронирований.</p>
+            <div class="account-card empty-bookings"><h2>{{ $archive ? 'Архив пока пуст' : 'Предстоящих броней пока нет' }}</h2>
+                <p>{{ $archive ? 'Здесь появятся завершённые и отменённые поездки.' : 'Выберите экскурсию по Байкалу. После оформления бронь появится здесь.' }}</p>
+                @unless($archive)<a class="button button--primary" href="{{ route('home') }}">Выбрать экскурсию</a>@endunless</div>
         @endif
         {{ $bookings->links() }}
     </section>
-</x-layouts.app>
+</x-guest-shell>

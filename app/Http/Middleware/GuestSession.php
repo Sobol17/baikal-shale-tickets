@@ -12,7 +12,7 @@ class GuestSession
     {
         if (! $request->session()->has('guest_email')) {
             if ($request->isMethod('get')) {
-                $request->session()->put('guest_return', '/'.$request->path());
+                $request->session()->put('guest_return', '/'.$request->path().($request->boolean('archive') ? '?archive=1' : ''));
             }
 
             return redirect()->route('guest.login');

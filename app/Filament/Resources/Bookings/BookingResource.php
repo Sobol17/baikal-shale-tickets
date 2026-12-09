@@ -10,6 +10,7 @@ use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
+use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
@@ -39,17 +40,23 @@ class BookingResource extends Resource
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
-            TextInput::make('uuid')->label('UUID')->disabled(),
-            Select::make('status')->label('Статус')->options(BookingStatus::options())->required(),
-            Select::make('excursion_id')->label('Экскурсия')->relationship('excursion', 'title')->required(),
-            DatePicker::make('excursion_date')->label('Дата экскурсии')->required()->native(false),
-            TextInput::make('customer_name')->label('Имя')->required()->maxLength(255),
-            TextInput::make('customer_email')->label('Email')->email()->required()->maxLength(255),
-            TextInput::make('customer_phone')->label('Телефон')->required()->maxLength(64),
-            TextInput::make('adult_tickets_count')->label('Взрослые билеты')->numeric()->required()->minValue(0),
-            TextInput::make('child_tickets_count')->label('Детские билеты')->numeric()->required()->minValue(0),
-            TextInput::make('seats_count')->label('Билеты')->numeric()->required()->minValue(1),
-            TextInput::make('amount_cents')->label('Предоплата, коп.')->numeric()->required()->minValue(1),
+            Section::make('Поездка')->columns(2)->columnSpanFull()->schema([
+                Select::make('excursion_id')->label('Экскурсия')->relationship('excursion', 'title')->required(),
+                DatePicker::make('excursion_date')->label('Дата экскурсии')->required()->native(false),
+                Select::make('status')->label('Статус')->options(BookingStatus::options())->required(),
+                TextInput::make('uuid')->label('UUID')->disabled(),
+            ]),
+            Section::make('Гость')->columns(2)->columnSpanFull()->schema([
+                TextInput::make('customer_name')->label('Имя')->required()->maxLength(255),
+                TextInput::make('customer_phone')->label('Телефон')->required()->maxLength(64),
+                TextInput::make('customer_email')->label('Email')->email()->required()->maxLength(255),
+            ]),
+            Section::make('Билеты и предоплата')->columns(2)->columnSpanFull()->schema([
+                TextInput::make('adult_tickets_count')->label('Взрослые билеты')->numeric()->required()->minValue(0),
+                TextInput::make('child_tickets_count')->label('Детские билеты')->numeric()->required()->minValue(0),
+                TextInput::make('seats_count')->label('Билеты')->numeric()->required()->minValue(1),
+                TextInput::make('amount_cents')->label('Предоплата, коп.')->numeric()->required()->minValue(1),
+            ]),
         ]);
     }
 

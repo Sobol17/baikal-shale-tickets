@@ -9,31 +9,34 @@ use App\Modules\Payments\Actions\CreatePaymentAction;
 use App\Modules\Stays\Models\Stay;
 use App\Modules\Stays\StayWorkflow;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 class GuestController extends Controller
 {
-    public function login(): View
-    {
-        return view('guest.login');
-    }
-
-    public function sendCode(Request $request, GuestLoginCodes $codes): RedirectResponse
+    public function sendCode(Request $request, GuestLoginCodes $codes): RedirectResponse|JsonResponse
     {
         $email = strtolower($request->validate(['email' => 'required|email:rfc|max:255'])['email']);
         $codes->send($request->session(), $email);
 
+        if ($request->expectsJson()) {
+            return response()->json(['email' => $email]);
+        }
+
         return redirect()->route('guest.login');
     }
 
-    public function verify(Request $request, GuestLoginCodes $codes): RedirectResponse
+    public function verify(Request $request, GuestLoginCodes $codes): RedirectResponse|JsonResponse
     {
         $code = $request->validate(['code' => 'required|digits:6'])['code'];
         $codes->verify($request->session(), (string) $code);
 
-        return redirect($request->session()->pull('guest_return', route('guest.bookings')));
+        $intended = $request->session()->pull('guest_return', route('guest.profile'));
+        $next = $request->input('destination') === 'profile' ? route('guest.profile') : $intended;
+
+        return $request->expectsJson() ? response()->json(['next' => $next]) : redirect($next);
     }
 
     public function logout(Request $request): RedirectResponse
@@ -41,7 +44,7 @@ class GuestController extends Controller
         $request->session()->forget(['guest_email', 'guest_return', 'guest_challenge']);
         $request->session()->regenerate(true);
 
-        return redirect()->route('guest.login');
+        return redirect()->route('home');
     }
 
     public function index(Request $request): View

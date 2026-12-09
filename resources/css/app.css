@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./guest-account.css";
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
@@ -1737,7 +1738,7 @@ textarea {
 .guest-login>img,.guest-trip img {width:100%;height:100%;max-height:400px;object-fit:cover}
 .guest-trip {margin:1rem 0}.guest-trip>div,.guest-identity {padding:1.5rem}.guest-trip form,.guest-columns button,.guest-login button{margin:.75rem 0}
 .guest-identity {color:white;background:#183443;border-radius:12px}.guest-tabs {display:flex;gap:1rem;margin:1rem 0}.guest-tabs [aria-current] {font-weight:700;text-decoration:underline}.guest-nav {font-weight:650}
-.site-header__inner:has(.guest-nav){grid-template-columns:auto minmax(160px,1fr) auto auto}
-@media(max-width:760px){.guest-login,.guest-columns,.guest-trip{grid-template-columns:1fr}.guest-login>img,.guest-trip img{max-height:160px}.site-header__inner:has(.guest-nav){display:flex;flex-wrap:wrap;gap:8px}.guest-nav{margin-left:auto}.guest-trip>div{padding:1rem}}
+
+@media(max-width:760px){.guest-login,.guest-columns,.guest-trip{grid-template-columns:1fr}.guest-login>img,.guest-trip img{max-height:160px}.guest-trip>div{padding:1rem}}
 .guest-detail .guest-columns{max-width:none;margin:1rem 0;align-items:start}.guest-detail>.kicker{margin-top:1.5rem;overflow-wrap:anywhere}.guest-cost{border-top:3px solid #315755}.guest-facts dt{font-size:.82rem;color:var(--muted);margin-top:1rem}.guest-facts dd{margin:0;font-weight:600;overflow-wrap:anywhere}.guest-cost form{margin-top:1.2rem}.guest-trip{align-items:stretch}.guest-tabs a,.guest-detail>a{text-underline-offset:4px}.guest-tabs a{padding:.35rem .6rem}
 @media(max-width:760px){.guest-detail .guest-cost{grid-row:1}.guest-detail form .button{white-space:normal}}

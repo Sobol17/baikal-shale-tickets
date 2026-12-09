@@ -19,6 +19,7 @@ use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Resources\Resource;
+use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
@@ -36,53 +37,59 @@ class ExcursionResource extends Resource
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
-            Toggle::make('allows_stay')->label('Запрос номера в Шале'),
-            TextInput::make('title')->label('Название')->required()->maxLength(255),
-            TextInput::make('slug')->label('Slug')->required()->unique(ignoreRecord: true)->maxLength(255),
-            Select::make('season')->label('Сезон')->options(ExcursionSeason::options())->required(),
-            Select::make('status')->label('Статус')->options(ExcursionStatus::options())->required(),
-            TextInput::make('duration_minutes')
-                ->label('Длительность, часы')
-                ->numeric()
-                ->required()
-                ->minValue(0.25)
-                ->step(0.25)
-                ->suffix('ч')
-                ->formatStateUsing(fn (?int $state): ?string => $state === null ? null : (string) ($state / 60))
-                ->dehydrateStateUsing(fn (mixed $state): int => (int) round(((float) str_replace(',', '.', (string) $state)) * 60)),
-            TextInput::make('adult_price_cents')
-                ->label('Полная стоимость взрослого билета, ₽')
-                ->numeric()
-                ->required()
-                ->minValue(1)
-                ->suffix('₽')
-                ->formatStateUsing(fn (?int $state): ?string => $state === null ? null : (string) ($state / 100))
-                ->dehydrateStateUsing(fn (mixed $state): int => (int) round(((float) str_replace(',', '.', (string) $state)) * 100)),
-            TextInput::make('child_price_cents')
-                ->label('Полная стоимость детского билета, ₽')
-                ->numeric()
-                ->required()
-                ->minValue(1)
-                ->suffix('₽')
-                ->formatStateUsing(fn (?int $state): ?string => $state === null ? null : (string) ($state / 100))
-                ->dehydrateStateUsing(fn (mixed $state): int => (int) round(((float) str_replace(',', '.', (string) $state)) * 100)),
-            DatePicker::make('booking_starts_on')->label('Бронирование с')->required()->native(false),
-            DatePicker::make('booking_ends_on')->label('Бронирование по')->required()->native(false),
-            TextInput::make('meeting_point')->label('Место встречи')->required()->maxLength(255),
-            FileUpload::make('cover_image')
-                ->label('Обложка')
-                ->helperText('Загрузите изображение для обложки экскурсии.')
-                ->image()
-                ->disk('public')
-                ->directory('excursions/covers')
-                ->visibility('public')
-                ->imagePreviewHeight('180')
-                ->openable()
-                ->downloadable()
-                ->columnSpanFull(),
-            Textarea::make('short_description')->label('Краткое описание')->required()->rows(3)->maxLength(500),
-            RichEditor::make('full_description')->label('Полное описание')->required()->columnSpanFull(),
-            Textarea::make('rules')->label('Организационная информация')->rows(4)->columnSpanFull(),
+            Section::make('Основное')->columns(2)->columnSpanFull()->schema([
+                TextInput::make('title')->label('Название')->required()->maxLength(255),
+                TextInput::make('slug')->label('Slug')->required()->unique(ignoreRecord: true)->maxLength(255),
+                Select::make('season')->label('Сезон')->options(ExcursionSeason::options())->required(),
+                Select::make('status')->label('Статус')->options(ExcursionStatus::options())->required(),
+                TextInput::make('duration_minutes')
+                    ->label('Длительность, часы')
+                    ->numeric()
+                    ->required()
+                    ->minValue(0.25)
+                    ->step(0.25)
+                    ->suffix('ч')
+                    ->formatStateUsing(fn (?int $state): ?string => $state === null ? null : (string) ($state / 60))
+                    ->dehydrateStateUsing(fn (mixed $state): int => (int) round(((float) str_replace(',', '.', (string) $state)) * 60)),
+                TextInput::make('meeting_point')->label('Место встречи')->required()->maxLength(255),
+            ]),
+            Section::make('Бронирование')->columns(2)->columnSpanFull()->schema([
+                DatePicker::make('booking_starts_on')->label('Бронирование с')->required()->native(false),
+                DatePicker::make('booking_ends_on')->label('Бронирование по')->required()->native(false),
+                TextInput::make('adult_price_cents')
+                    ->label('Полная стоимость взрослого билета, ₽')
+                    ->numeric()
+                    ->required()
+                    ->minValue(1)
+                    ->suffix('₽')
+                    ->formatStateUsing(fn (?int $state): ?string => $state === null ? null : (string) ($state / 100))
+                    ->dehydrateStateUsing(fn (mixed $state): int => (int) round(((float) str_replace(',', '.', (string) $state)) * 100)),
+                TextInput::make('child_price_cents')
+                    ->label('Полная стоимость детского билета, ₽')
+                    ->numeric()
+                    ->required()
+                    ->minValue(1)
+                    ->suffix('₽')
+                    ->formatStateUsing(fn (?int $state): ?string => $state === null ? null : (string) ($state / 100))
+                    ->dehydrateStateUsing(fn (mixed $state): int => (int) round(((float) str_replace(',', '.', (string) $state)) * 100)),
+                Toggle::make('allows_stay')->label('Запрос номера в Шале'),
+            ]),
+            Section::make('Описание экскурсии')->columns(2)->columnSpanFull()->schema([
+                FileUpload::make('cover_image')
+                    ->label('Обложка')
+                    ->helperText('Загрузите изображение для обложки экскурсии.')
+                    ->image()
+                    ->disk('public')
+                    ->directory('excursions/covers')
+                    ->visibility('public')
+                    ->imagePreviewHeight('180')
+                    ->openable()
+                    ->downloadable()
+                    ->columnSpanFull(),
+                Textarea::make('short_description')->label('Краткое описание')->required()->rows(3)->maxLength(500),
+                RichEditor::make('full_description')->label('Полное описание')->required()->columnSpanFull(),
+                Textarea::make('rules')->label('Организационная информация')->rows(4)->columnSpanFull(),
+            ]),
         ]);
     }
 

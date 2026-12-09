@@ -38,7 +38,7 @@ class ChaletAdminController extends Controller
         $data = $request->validate(['name' => ['required', 'string', 'max:255', Rule::unique('rooms')->ignore($room?->id)], 'capacity' => 'required|integer|min:1|max:999']);
         $inventory->save($room, $data);
 
-        return redirect()->route('filament.admin.pages.chalet-calendar');
+        return redirect()->route('filament.admin.pages.chalet-calendar', ['tab' => 'rooms'])->with('status', 'Номер сохранён.');
     }
 
     public function change(Request $request, Stay $stay, StayWorkflow $workflow): RedirectResponse

@@ -1,0 +1,25 @@
+.chalet {--desk-bg:white;--desk-line:#d6dce1;--desk-ink:#27333b;--desk-muted:#52626c;--desk-accent:#305d59;--desk-tint:#edf5f3;display:grid;gap:20px;color:var(--desk-ink);min-width:0}
+.dark .chalet {--desk-bg:#20242a;--desk-line:#495059;--desk-ink:#edf1f3;--desk-muted:#c1c9ce;--desk-accent:#a5d9cc;--desk-tint:#293b38}
+.chalet a {color:var(--desk-accent);text-underline-offset:3px;text-decoration:underline}
+.chalet h2 {font-size:1.25rem;font-weight:700}.chalet h3,.chalet legend {font-weight:650}
+.chalet .desk-nav,.desk-modes,.week-switch,.desk-actions {display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.chalet .desk-nav {border-bottom:1px solid var(--desk-line);padding-bottom:10px}
+.chalet .desk-nav a,.chalet .desk-modes a,.chalet .week-switch a {display:inline-flex;align-items:center;min-height:44px;border-radius:8px;padding:8px 14px;text-decoration:none;font-weight:600}
+.chalet .desk-nav [aria-current],.chalet .desk-modes [aria-current] {background:var(--desk-tint);color:var(--desk-accent);box-shadow:inset 0 -2px currentColor}
+.desk-panel,.week-switch,.week-scroll {min-width:0;border:1px solid var(--desk-line);background:var(--desk-bg);border-radius:12px}
+.week-switch,.desk-panel {padding:clamp(16px,2vw,26px)}.desk-panel>p,.desk-panel>details,.desk-panel>form,.desk-panel>nav {margin-top:12px}
+.chalet .desk-form {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;max-width:780px;align-items:start}
+.desk-form h3,.desk-form fieldset,.desk-form .desk-wide,.desk-form .desk-actions {grid-column:1/-1}
+.chalet label {display:grid;gap:5px;min-width:0;font-size:.9rem;font-weight:550}
+.chalet :is(input:not([type=hidden]):not([type=checkbox]),select,textarea) {width:100%;min-width:0;min-height:44px;padding:8px 10px;border:1px solid var(--desk-line);border-radius:7px;background:var(--desk-bg);color:var(--desk-ink);font:inherit}
+.chalet button {width:fit-content;min-height:44px;cursor:pointer;padding:8px 16px;border-radius:8px;background:#305d59;color:#fff;font-weight:600}
+.chalet button[value=cancel-stay] {background:transparent;color:#b33930;border:1px solid currentColor}.dark .chalet button[value=cancel-stay]{color:#ffaba2}
+.chalet :is(a,button,summary,input,textarea,select):focus-visible {outline:3px solid var(--desk-accent);outline-offset:2px}
+.week-scroll {overflow-x:auto}.week-scroll table {width:100%;min-width:660px;border-collapse:separate;border-spacing:0;text-align:start}
+.week-scroll caption {padding:12px;text-align:left;font-weight:650}.week-scroll :is(th,td) {padding:6px;border-top:1px solid var(--desk-line);text-align:center}
+.week-scroll th {padding:12px;color:var(--desk-muted);font-size:.9rem;background:var(--desk-bg)}.week-scroll tbody th {position:sticky;left:0;text-align:left}
+.week-scroll td>a {display:grid;place-content:center;min-height:44px;border-radius:6px;text-decoration:none;background:var(--desk-tint)}.week-scroll .hold {background:#fff1cb;color:#65450c}.week-scroll .booked{background:#d4ebe1;color:#254b3b}
+.desk-form .room-choices {display:flex;gap:8px;flex-wrap:wrap}.room-choices legend {margin-bottom:8px}.room-choices label {display:flex;align-items:center;gap:8px;padding:9px 12px;border:1px solid var(--desk-line);border-radius:8px;min-height:44px;cursor:pointer}.room-choices label:has(:checked){background:var(--desk-tint);border-color:var(--desk-accent)}
+.chalet summary {cursor:pointer;min-height:44px;padding:10px 0;font-weight:600}.desk-room {border-top:1px solid var(--desk-line);padding-bottom:8px}.desk-room span,.desk-panel>p {color:var(--desk-muted)}
+.chalet .desk-entry {display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between;border-bottom:1px solid var(--desk-line);padding:12px 0}.chalet small,.chalet [role=alert] {color:#b33930}.dark .chalet small,.dark .chalet [role=alert] {color:#ffaba2}
+@media(max-width:640px){.chalet .desk-form {grid-template-columns:minmax(0,1fr)}.week-switch {align-items:end}.desk-nav a {flex:1 1 40%;justify-content:center}.week-scroll table{min-width:600px}}
