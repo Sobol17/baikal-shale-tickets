@@ -41,12 +41,15 @@ it('uses one account sheet for profile, empty upcoming bookings and history', fu
     $booking = Booking::factory()->create(['excursion_date' => today()->subWeek()]);
     $this->withSession(['guest_email' => $booking->customer_email]);
     $this->get(route('guest.profile'))->assertOk()
+        ->assertDontSee('contact-panel')
         ->assertSeeInOrder(['class="account-menu"', 'class="account-content"', '<h1 class="account-title">Мой профиль</h1>', 'class="profile-form"'], false)
         ->assertDontSee('Личный кабинет');
     $this->get(route('guest.bookings'))->assertOk()
+        ->assertDontSee('contact-panel')
         ->assertSeeInOrder(['class="account-layout account-sheet"', 'class="account-menu"', 'class="account-content"', '<h1 class="account-title">Предстоящие брони</h1>', 'class="empty-bookings"'], false)
         ->assertSee('Выбрать экскурсию')->assertDontSee('class="sheet-back"', false);
     $this->get(route('guest.bookings', ['archive' => 1]))->assertOk()
+        ->assertDontSee('contact-panel')
         ->assertSeeInOrder(['class="account-layout account-sheet"', 'class="account-menu"', 'class="account-content"', '<h1 class="account-title">История бронирований</h1>', 'class="trip-card"'], false)
         ->assertDontSee('class="sheet-back"', false)
         ->assertSee($booking->excursion->title)->assertSee(route('bookings.show', $booking))
@@ -59,7 +62,8 @@ it('returns from a unified trip summary to the matching list', function (int $da
     $response = $this->withSession(['guest_email' => $booking->customer_email])->get(route('bookings.show', $booking))
         ->assertOk()
         ->assertSeeInOrder(['class="account-content"', 'class="sheet-back" href="'.$url.'"', '<h1', 'Дата экскурсии', 'Оплата экскурсии', $booking->uuid], false)
-        ->assertDontSee('guest-columns');
+        ->assertDontSee('guest-columns')
+        ->assertDontSee('contact-panel');
 
     expect($response->getContent())->toMatch('~href="'.preg_quote($url, '~').'"\s+aria-current="page"~');
 })->with([[-1, 'paid', true], [1, 'cancelled', true], [0, 'pending_payment', false]]);
@@ -73,7 +77,8 @@ it('opens the mobile account menu after sign-in and links each section back to i
     $this->postJson(route('guest.verify'), ['code' => $match[0], 'destination' => 'menu'])
         ->assertOk()->assertJsonPath('next', $menu);
 
-    $page = $this->get($menu)->assertOk()->assertSee('mobile@example.test')->assertSee('Выйти из кабинета')
+    $page = $this->get($menu)->assertOk()
+        ->assertDontSee('contact-panel')->assertSee('mobile@example.test')->assertSee('Выйти из кабинета')
         ->assertSee('class="guest-identity" href="'.route('guest.profile').'"', false);
     $this->post(route('guest.profile.update'), ['name' => 'Анна Петрова', 'phone' => '+7 900 000-00-00'])->assertSessionHasNoErrors();
     $this->get($menu)->assertSee('Анна Петрова')->assertSee('+7 900 000-00-00');

@@ -1847,22 +1847,37 @@ html:has(.card-calendar:modal) {
     }
 
     .site-header__inner {
-        grid-template-columns: auto minmax(0, 1fr) 44px 44px;
+        grid-template-columns: auto minmax(0, 1fr) 44px;
         gap: 6px;
         padding: 7px 0;
     }
 
     .contact-trigger {
+        position: fixed;
+        z-index: 30;
+        right: calc(16px + env(safe-area-inset-right));
+        bottom: calc(clamp(16px, 11svh, 96px) + env(safe-area-inset-bottom));
         display: grid;
         place-items: center;
-        width: 44px;
-        height: 44px;
-        color: var(--brand);
+        width: 56px;
+        height: 56px;
+        border: 1px solid rgb(255 255 255 / 45%);
         border-radius: 50%;
+        background: var(--brand);
+        color: white;
+        box-shadow: 0 4px 14px rgb(45 23 10 / 24%);
         cursor: pointer;
     }
 
-    .contact-trigger:hover,
+    .contact-trigger:is(:hover, :active) {
+        background: #67432e;
+    }
+
+    .contact-trigger.is-obstructing,
+    body:has(.is-searching, dialog:modal, main input:focus, main textarea:focus) .contact-trigger {
+        visibility: hidden;
+    }
+
     .site-header .profile-trigger:hover {
         background: #eaddcc;
     }
@@ -1921,7 +1936,7 @@ html:has(.card-calendar:modal) {
     }
 
     .site-header__inner {
-        grid-template-columns: auto minmax(0, 1fr) 44px 44px;
+        grid-template-columns: auto minmax(0, 1fr) 44px;
         gap: 2px;
         padding: 6px 0;
     }
@@ -1979,7 +1994,7 @@ html:has(.card-calendar:modal) {
 
     .header-search__box,
     .search-close,
-    .is-searching :is(.brand-logo, .profile-trigger, .contact-trigger, .search-toggle) {
+    .is-searching :is(.brand-logo, .profile-trigger, .search-toggle) {
         display: none;
     }
 
@@ -2063,21 +2078,5 @@ html:has(.card-calendar:modal) {
 
     .ticket-card__head {
         grid-template-columns: 1fr;
-    }
-}
-
-@media (max-width: 374px) {
-    .site-header:not(.is-searching) .header-search {
-        margin: 0;
-    }
-
-    .search-toggle {
-        width: 44px;
-        border: 0;
-        background: transparent;
-    }
-
-    .search-toggle span {
-        display: none;
     }
 }

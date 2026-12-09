@@ -162,12 +162,6 @@
                     </a>
                 </div>
 
-                <button type="button" class="contact-trigger" aria-label="Контакты" aria-haspopup="dialog"
-                    aria-controls="contact-panel" x-on:click="close(); $refs.contacts.showModal()">
-                    <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M5 3h3l2 5-2 2a15 15 0 0 0 6 6l2-2 5 2v3a2 2 0 0 1-2 2A17 17 0 0 1 3 5a2 2 0 0 1 2-2Z"/>
-                    </svg>
-                </button>
                 <a class="profile-trigger" data-menu-url="{{ route('guest.menu') }}" href="{{ route('guest.profile') }}" aria-label="Мой профиль" title="Мой профиль"
                     @unless(session('guest_email')) data-open-login aria-haspopup="dialog" @endunless>
                     <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="8" r="3.5"/><path d="M4.8 20a7.2 7.2 0 0 1 14.4 0"/></svg>
@@ -177,8 +171,19 @@
                     <a class="site-contacts__email" href="mailto:info@baikalvisa.ru">info@baikalvisa.ru</a>
                 </address>
             </div>
-            @include('components.layouts.contacts')
         </header>
+
+        @if (request()->routeIs('home', 'excursions.show', 'bookings.create'))
+            <div x-data>
+                <button type="button" class="contact-trigger" aria-label="Контакты" aria-haspopup="dialog"
+                    aria-controls="contact-panel" x-on:click="$refs.contacts.showModal()">
+                    <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M5 3h3l2 5-2 2a15 15 0 0 0 6 6l2-2 5 2v3a2 2 0 0 1-2 2A17 17 0 0 1 3 5a2 2 0 0 1 2-2Z"/>
+                    </svg>
+                </button>
+                @include('components.layouts.contacts')
+            </div>
+        @endif
 
         @unless(session('guest_email'))
             @include('guest.login-dialog')

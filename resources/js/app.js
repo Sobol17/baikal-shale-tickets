@@ -375,4 +375,31 @@ window.bookingCheckout = ({
     },
 });
 
+// Keep the floating contact action clear of booking controls and footer links.
+const contactButton = document.querySelector('.contact-trigger');
+if (contactButton) {
+    let observer;
+    const watchContactArea = () => {
+        observer?.disconnect();
+        if (!contactButton.offsetWidth) return;
+
+        const { top, right, bottom, left } = contactButton.getBoundingClientRect();
+        const margin = [top, innerWidth - right, innerHeight - bottom, left]
+            .map(inset => `${6 - inset}px`).join(' ');
+        const overlaps = new Set();
+        observer = new IntersectionObserver(entries => {
+            for (const entry of entries) {
+                if (entry.isIntersecting) overlaps.add(entry.target);
+                else overlaps.delete(entry.target);
+            }
+            contactButton.classList.toggle('is-obstructing', overlaps.size > 0);
+        }, { rootMargin: margin });
+
+        document.querySelectorAll('main :is(button, .button, input, select, .checkbox-row), .footer')
+            .forEach(element => observer.observe(element));
+    };
+    watchContactArea();
+    window.addEventListener('resize', watchContactArea);
+}
+
 Alpine.start();
