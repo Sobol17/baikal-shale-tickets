@@ -61,7 +61,8 @@
         <header
             class="site-header"
             x-data="siteSearch({ endpoint: @js(route('excursions.search')), initialQuery: @js(request('search')) })"
-            x-on:keydown.escape.window="close()"
+            x-bind:class="{ 'is-searching': expanded }"
+            x-on:keydown.escape="if (expanded || isOpen) { $event.preventDefault(); close(true) }"
         >
             <div class="app-container site-header__inner">
                 <a href="{{ route('home') }}" class="brand-logo" aria-label="Байкал Шале билеты">
@@ -71,63 +72,78 @@
                     </span>
                 </a>
 
-                <div class="header-search">
-                    <div class="header-search__box" x-on:click.outside="close()">
+                <div class="header-search" role="search" x-on:click.outside="close()"
+                    x-on:focusout="if ($event.relatedTarget && !$el.contains($event.relatedTarget)) close()">
+                    <div class="search-shade" aria-hidden="true" x-on:click="close(true)"></div>
+                    <button type="button" class="search-toggle" x-ref="searchToggle" x-on:click="expand()"
+                        aria-label="Открыть поиск экскурсий" aria-controls="site-search" x-bind:aria-expanded="expanded">
+                        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                            <circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/>
+                        </svg>
+                        <span>Поиск</span>
+                    </button>
+                    <button type="button" class="search-close" x-on:click="close(true)" aria-label="Закрыть поиск">
+                        <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M20 12H4m7-7-7 7 7 7"/>
+                        </svg>
+                    </button>
+                    <div class="header-search__box" id="site-search">
                         <input
                             class="header-search__input"
                             type="search"
+                            x-ref="searchInput"
                             x-model="query"
-                            x-on:focus="open()"
+                            x-on:focus="if (!isOpen) search()"
                             x-on:input="search()"
                             x-on:keydown.enter.prevent="goToFirstResult()"
-                            placeholder="Поиск экскурсии"
-                            aria-label="Поиск экскурсии"
+                            x-on:keydown.down.prevent="$refs.results.querySelector('a')?.focus()"
+                            placeholder="Поиск экскурсий"
+                            aria-label="Поиск экскурсий"
+                            aria-controls="search-results"
+                            enterkeyhint="search"
                             autocomplete="off"
                         >
-                        <span class="header-search__icon" aria-hidden="true">
-                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
-                                <path d="M10.8 18.1a7.3 7.3 0 1 1 0-14.6 7.3 7.3 0 0 1 0 14.6ZM16.2 16.2 21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+                        <span class="header-search__icon" aria-hidden="true" x-show="!query">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                                <circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/>
                             </svg>
                         </span>
-
-                        <section
-                            class="search-popover"
-                            x-cloak
-                            x-show="isOpen"
-                            x-transition.opacity
-                            aria-label="Результаты поиска"
-                        >
-                            <div class="search-popover__head">
-                                <h2>Результаты поиска</h2>
+                        <button class="search-clear" type="button" aria-label="Очистить поиск" x-cloak x-show="query" x-on:click="clear()">
+                            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                                <path d="m6 6 12 12m0-12L6 18"/>
+                            </svg>
+                        </button>
+                        <section class="search-popover" id="search-results" x-ref="results" x-cloak x-show="isOpen"
+                            aria-label="Результаты поиска" aria-live="polite" x-bind:aria-busy="isLoading">
+                            <p class="search-message" x-show="isLoading">Ищем экскурсии…</p>
+                            <div class="search-message" x-show="failed">
+                                Не удалось загрузить экскурсии.
+                                <button type="button" x-on:click="search(); $refs.searchInput.focus()">Повторить</button>
                             </div>
-
-                            <div class="search-popover__results" x-show="results.length > 0">
-                                <template x-for="item in results" :key="item.url">
-                                    <article class="search-result">
-                                        <template x-if="item.image">
-                                            <img class="search-result__image" x-bind:src="item.image" x-bind:alt="item.title">
-                                        </template>
-                                        <template x-if="! item.image">
-                                            <span class="search-result__fallback" aria-hidden="true">БШ</span>
-                                        </template>
-
-                                        <span class="search-result__body">
-                                            <span class="search-result__title" x-text="item.title"></span>
-                                            <span class="search-result__description" x-text="item.description"></span>
-                                            <span class="search-result__meta">
-                                                <span x-text="item.duration"></span>
-                                                <span x-text="item.price"></span>
-                                            </span>
-                                        </span>
-
-                                        <a class="search-result__button" x-bind:href="item.url">Подробнее</a>
-                                    </article>
-                                </template>
-                            </div>
-
-                            <p class="search-popover__empty" x-show="hasSearched && ! isLoading && results.length === 0">
-                                По этому запросу экскурсий не найдено.
+                            <p class="search-message" x-show="!failed && !isLoading && !results.length">
+                                Ничего не нашли. Попробуйте другое название или место.
                             </p>
+                            <template x-for="item in results" :key="item.url">
+                                <a class="search-result" x-bind:href="item.url">
+                                    <template x-if="item.image">
+                                        <img class="search-result__image" x-bind:src="item.image" alt="">
+                                    </template>
+                                    <template x-if="!item.image">
+                                        <span class="search-result__fallback" aria-hidden="true">БШ</span>
+                                    </template>
+                                    <span class="search-result__body">
+                                        <span class="search-result__title" x-text="item.title"></span>
+                                        <span class="search-result__description" x-text="item.description"></span>
+                                        <span class="search-result__meta">
+                                            <span x-text="item.duration"></span>
+                                            <span x-text="item.price"></span>
+                                        </span>
+                                    </span>
+                                    <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="m9 5 7 7-7 7"/>
+                                    </svg>
+                                </a>
+                            </template>
                         </section>
                     </div>
 

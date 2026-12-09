@@ -4,104 +4,95 @@ import Alpine from 'alpinejs';
 window.Alpine = Alpine;
 
 window.siteSearch = ({ endpoint, initialQuery = '' }) => ({
+    expanded: false,
     isOpen: false,
     query: String(initialQuery || ''),
-    endpoint,
     results: [],
     isLoading: false,
-    hasSearched: false,
+    failed: false,
     searchTimer: null,
     abortController: null,
+    fitResults: null,
 
-    search() {
-        window.clearTimeout(this.searchTimer);
-
-        const query = this.query.trim();
-
-        if (query.length < 2) {
-            this.reset();
-
-            return;
+    expand() {
+        this.expanded = true;
+        const viewport = window.visualViewport;
+        if (viewport) {
+            this.fitResults = () => this.$refs.results.style.setProperty('--search-viewport', viewport.height + 'px');
+            this.fitResults();
+            viewport.addEventListener('resize', this.fitResults);
         }
-
-        this.isLoading = true;
-        this.hasSearched = false;
-        this.close();
-
-        this.searchTimer = window.setTimeout(() => {
-            this.fetchResults(query);
-        }, 250);
+        queueMicrotask(() => this.$refs.searchInput.focus());
     },
 
-    async fetchResults(query) {
-        if (this.abortController) {
-            this.abortController.abort();
-        }
-
-        this.abortController = new AbortController();
-
-        try {
-            const url = new URL(this.endpoint, window.location.origin);
-
-            url.searchParams.set('search', query);
-
-            const response = await window.fetch(url.toString(), {
-                headers: {
-                    Accept: 'application/json',
-                },
-                signal: this.abortController.signal,
-            });
-
-            if (!response.ok) {
-                throw new Error('Search request failed');
-            }
-
-            const data = await response.json();
-
-            this.results = Array.isArray(data.items) ? data.items : [];
-            this.hasSearched = true;
-            this.isLoading = false;
-            this.open();
-        } catch (error) {
-            if (error.name === 'AbortError') {
-                return;
-            }
-
-            this.results = [];
-            this.hasSearched = true;
-            this.isLoading = false;
-            this.open();
-        }
+    clear() {
+        this.query = '';
+        this.reset();
+        this.$refs.searchInput.focus();
     },
 
-    open() {
-        if (this.hasSearched) {
-            this.isOpen = true;
+    close(restoreFocus = false) {
+        const wasExpanded = this.expanded;
+        this.expanded = false;
+        if (this.fitResults) {
+            window.visualViewport.removeEventListener('resize', this.fitResults);
+            this.fitResults = null;
         }
-    },
-
-    close() {
-        this.isOpen = false;
+        if (restoreFocus && !wasExpanded) this.$refs.searchInput.focus();
+        this.reset();
+        if (restoreFocus && wasExpanded) {
+            this.$nextTick(() => this.$refs.searchToggle.focus());
+        }
     },
 
     reset() {
         window.clearTimeout(this.searchTimer);
-
-        if (this.abortController) {
-            this.abortController.abort();
-        }
-
+        this.abortController?.abort();
+        this.abortController = null;
         this.results = [];
+        this.failed = false;
         this.isLoading = false;
-        this.hasSearched = false;
-        this.close();
+        this.isOpen = false;
+    },
+
+    search() {
+        this.reset();
+        const query = this.query.trim();
+        if (query.length < 2) return;
+
+        this.isLoading = true;
+        this.isOpen = true;
+        this.searchTimer = window.setTimeout(() => this.fetchResults(query), 250);
+    },
+
+    async fetchResults(query) {
+        const controller = new AbortController();
+        this.abortController = controller;
+        try {
+            const url = new URL(endpoint, window.location.origin);
+            url.searchParams.set('search', query);
+            const response = await fetch(url, {
+                headers: { Accept: 'application/json' },
+                signal: controller.signal,
+            });
+            if (!response.ok) throw new Error('Search request failed');
+            const data = await response.json();
+            if (!controller.signal.aborted) this.results = Array.isArray(data.items) ? data.items : [];
+        } catch {
+            if (!controller.signal.aborted) this.failed = true;
+        } finally {
+            if (!controller.signal.aborted) this.isLoading = false;
+        }
     },
 
     goToFirstResult() {
-        const [firstResult] = this.results;
-
-        if (firstResult?.url) {
-            window.location.href = firstResult.url;
+        if (this.results.length) {
+            window.location.assign(this.results[0].url);
+        } else if (this.searchTimer && !this.abortController && this.isLoading) {
+            window.clearTimeout(this.searchTimer);
+            this.fetchResults(this.query.trim());
+        } else if (!this.isLoading) {
+            this.search();
         }
     },
 });
