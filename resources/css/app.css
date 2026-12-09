@@ -25,6 +25,7 @@
     --danger: #b42318;
     --line: rgba(75, 46, 30, 0.14);
     --radius: 12px;
+    --button-radius: 8px;
     --shadow: none;
     --container: 1200px;
 }
@@ -341,7 +342,7 @@ html:has(.contact-panel:modal) {
     align-items: center;
     justify-content: center;
     border: 0;
-    border-radius: 8px;
+    border-radius: var(--button-radius);
     cursor: pointer;
     font-weight: 750;
     line-height: 1.2;
@@ -378,7 +379,6 @@ html:has(.contact-panel:modal) {
 .button--success {
     width: 100%;
     min-height: 54px;
-    border-radius: 8px;
     background: var(--success);
     color: var(--white);
     font-size: 17px;
@@ -1862,7 +1862,7 @@ html:has(.card-calendar:modal) {
         width: 56px;
         height: 56px;
         border: 1px solid var(--accent);
-        border-radius: 50%;
+        border-radius: var(--button-radius);
         background: var(--brand);
         color: var(--white);
         box-shadow: 0 5px 18px rgb(45 23 10 / 24%);
