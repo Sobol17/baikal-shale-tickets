@@ -20,7 +20,6 @@
                         <strong dir="ltr" style="font:700 36px/44px 'Courier New',monospace;letter-spacing:4px;white-space:nowrap;color:#413019;user-select:all;-webkit-user-select:all;">{{ $code }}</strong>
                     </td></tr>
                 </table>
-                <p style="margin:12px 0 0;font-size:14px;line-height:21px;color:#59564d;">Чтобы скопировать код, выделите шесть цифр. На телефоне нажмите и удерживайте их.</p>
                 <p style="margin:20px 0 0;font-size:16px;line-height:24px;">Код действует {{ $minutes }} минут. Никому его не сообщайте.</p>
             </td></tr>
             <tr><td style="padding:16px 24px;border-top:1px solid #e6e2da;font-size:14px;line-height:21px;color:#59564d;">
