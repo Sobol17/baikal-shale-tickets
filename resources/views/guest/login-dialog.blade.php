@@ -13,7 +13,7 @@
     </div>
     <form action="{{ route('guest.code') }}" method="post" data-email-form @if($codeStep) hidden @endif>
         @csrf
-        <p>Введите почту, указанную при бронировании. Мы пришлём одноразовый код.</p>
+        <p>Введите адрес электронной почты. Мы пришлём на него одноразовый код для входа.</p>
         <label>Электронная почта<input class="form-control" type="email" name="email" required autocomplete="email" value="{{ old('email', $challenge['email'] ?? '') }}"></label>
         <button class="button button--primary">Получить код</button>
     </form>
