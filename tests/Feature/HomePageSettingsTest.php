@@ -22,6 +22,21 @@ function seasonOrderFormState(array $seasons): array
     return array_map(fn (string $season): array => ['season' => $season], $seasons);
 }
 
+it('groups phone, email and messenger links in the mobile contact dialog', function (): void {
+    $this->get(route('home'))
+        ->assertOk()
+        ->assertSeeInOrder([
+            'aria-controls="contact-panel"',
+            '<dialog id="contact-panel"',
+            'href="tel:+79397941808"',
+            'href="tel:+73952550464"',
+            'href="mailto:info@baikalvisa.ru"',
+            'href="https://max.ru/u/',
+            'href="https://t.me/baikalprofi"',
+            '</dialog>',
+        ], false);
+});
+
 it('renders the configured hero content and seo metadata on the homepage', function (): void {
     Storage::fake('public');
     Storage::disk('public')->put('homepage/hero/baikal.webp', 'hero-image');
