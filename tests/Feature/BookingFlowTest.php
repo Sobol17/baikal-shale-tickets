@@ -129,6 +129,7 @@ it('shows purchase controls on catalog cards', function (): void {
     $this->get(route('home'))
         ->assertOk()
         ->assertSee($excursion->title)
+        ->assertSeeInOrder(['class="excursion-duration"', 'class="excursion-fares"', '3 020 ₽', '1 800 ₽', 'class="card-date"', 'class="card-calendar"', 'class="purchase-actions"'], false)
         ->assertSee('Дата экскурсии')
         ->assertDontSee('Полная стоимость взрослого билета')
         ->assertDontSee('На сайте оплачивается предоплата 10%')

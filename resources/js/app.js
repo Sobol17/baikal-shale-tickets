@@ -120,6 +120,12 @@ window.excursionPurchaseForm = ({
         return this.formatDate(this.date);
     },
 
+    get compactDate() {
+        return this.parseDate(this.date).toLocaleDateString('ru-RU', {
+            day: 'numeric', month: 'short', year: 'numeric',
+        }).replace(/\s*г\.$/, '');
+    },
+
     get monthLabel() {
         const [year, month] = this.calendarCursor.split('-').map(Number);
 
@@ -160,10 +166,16 @@ window.excursionPurchaseForm = ({
     },
 
     toggleCalendar() {
+        if (this.$refs.calendar) {
+            this.calendarCursor = this.date.slice(0, 7);
+            this.$refs.calendar.showModal();
+            return;
+        }
         this.calendarOpen = !this.calendarOpen;
     },
 
     closeCalendar() {
+        this.$refs.calendar?.close();
         this.calendarOpen = false;
     },
 

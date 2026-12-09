@@ -105,31 +105,40 @@
                 <div class="excursion-grid">
                     @foreach ($seasonExcursions as $excursion)
                         <article class="excursion-card">
-                            @if ($excursion->cover_image_url)
-                                <a class="excursion-card__media-link" href="{{ route('excursions.show', $excursion) }}" aria-label="{{ $excursion->title }}">
-                                    <img class="excursion-card__image" src="{{ $excursion->cover_image_url }}" alt="{{ $excursion->title }}">
-                                </a>
-                            @else
-                                <a class="excursion-card__media-link" href="{{ route('excursions.show', $excursion) }}" aria-label="{{ $excursion->title }}">
+                            <a class="excursion-card__media-link" href="{{ route('excursions.show', $excursion) }}" aria-label="{{ $excursion->title }}">
+                                @if ($excursion->cover_image_url)
+                                    <img class="excursion-card__image" src="{{ $excursion->cover_image_url }}" alt="">
+                                @else
                                     <div class="excursion-card__fallback" aria-hidden="true">
                                         <img class="excursion-card__fallback-logo" src="{{ asset('images/logo.webp') }}" alt="">
                                     </div>
-                                </a>
-                            @endif
+                                @endif
+                            </a>
+                            <span class="excursion-duration">
+                                <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                                    <circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>
+                                </svg>
+                                {{ $excursion->duration_hours_label }}
+                            </span>
 
                             <div class="excursion-card__body">
-                                <div>
+                                <div class="excursion-copy">
                                     <h3>
                                         <a href="{{ route('excursions.show', $excursion) }}">{{ $excursion->title }}</a>
                                     </h3>
                                     <p>{{ $excursion->short_description }}</p>
                                 </div>
 
-                                <div class="meta-row">
-                                    <span class="meta-pill">{{ $excursion->duration_hours_label }}</span>
-                                    <span class="meta-pill">взрослый {{ number_format($excursion->adult_price_cents / 100, 0, ',', ' ') }} ₽</span>
-                                    <span class="meta-pill">детский {{ number_format($excursion->child_price_cents / 100, 0, ',', ' ') }} ₽</span>
-                                </div>
+                                <dl class="excursion-fares">
+                                    <div>
+                                        <dt>Взрослый</dt>
+                                        <dd>{{ number_format($excursion->adult_price_cents / 100, 0, ',', ' ') }} ₽</dd>
+                                    </div>
+                                    <div>
+                                        <dt>Детский</dt>
+                                        <dd>{{ number_format($excursion->child_price_cents / 100, 0, ',', ' ') }} ₽</dd>
+                                    </div>
+                                </dl>
 
                                 @include('excursions.partials.booking-form', ['excursion' => $excursion, 'detailsUrl' => route('excursions.show', $excursion)])
                             </div>
