@@ -177,10 +177,7 @@
             <div x-data>
                 <button type="button" class="contact-trigger" aria-label="Контакты" aria-haspopup="dialog"
                     aria-controls="contact-panel" x-on:click="$refs.contacts.showModal()">
-                    <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
-                        <path fill-rule="evenodd" d="M7 2h10a5 5 0 0 1 5 5v7a5 5 0 0 1-5 5h-1.7a1 1 0 0 0-.8.4l-1.7 2.3a1 1 0 0 1-1.6 0l-1.7-2.3a1 1 0 0 0-.8-.4H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5Z
-                            M6 11a1 1 0 1 0 2 0 1 1 0 1 0-2 0Z M11 11a1 1 0 1 0 2 0 1 1 0 1 0-2 0Z M16 11a1 1 0 1 0 2 0 1 1 0 1 0-2 0Z"/>
-                    </svg>
+                    <x-chat-icon />
                 </button>
                 @include('components.layouts.contacts')
             </div>

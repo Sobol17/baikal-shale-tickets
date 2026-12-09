@@ -1856,28 +1856,29 @@ html:has(.card-calendar:modal) {
         position: fixed;
         z-index: 30;
         right: calc(16px + env(safe-area-inset-right));
-        bottom: calc(16px + env(safe-area-inset-bottom));
+        bottom: calc(24px + env(safe-area-inset-bottom));
         display: grid;
         place-items: center;
         width: 56px;
         height: 56px;
-        border-radius: 11px;
-        background: #64090d;
-        color: white;
+        border: 1px solid var(--accent);
+        border-radius: 50%;
+        background: var(--brand);
+        color: var(--white);
         box-shadow: 0 5px 18px rgb(45 23 10 / 24%);
         cursor: pointer;
     }
 
     .contact-trigger:is(:hover, :active) {
-        background: #80141a;
+        background: #3b2417;
     }
 
     html:has(.contact-trigger) {
-        scroll-padding-bottom: calc(84px + env(safe-area-inset-bottom));
+        scroll-padding-bottom: calc(92px + env(safe-area-inset-bottom));
     }
 
     body:has(.contact-trigger) .footer__bottom {
-        padding-bottom: calc(84px + env(safe-area-inset-bottom));
+        padding-bottom: calc(92px + env(safe-area-inset-bottom));
     }
 
     .site-header .profile-trigger:hover {
