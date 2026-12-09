@@ -9,6 +9,8 @@ it('opens the intended booking after email verification and rejects other guests
     $this->post(route('guest.code'), ['email' => 'guest@example.test'])->assertSessionHasNoErrors();
     $mail = Mail::mailer()->getSymfonyTransport()->messages()->last()->getOriginalMessage();
     preg_match('/\b\d{6}\b/', $mail->getTextBody(), $matches);
+    expect($mail->getHtmlBody())->toContain('>'.$matches[0].'</strong>', '10 минут')
+        ->and($mail->getTextBody())->toContain('10 минут');
     $this->post(route('guest.verify'), ['code' => $matches[0]])->assertRedirect(route('bookings.show', $b));
     $this->get(route('bookings.show', $b))->assertOk()->assertSee($b->uuid);
     $this->get(route('guest.bookings'))->assertOk()->assertSee($b->excursion->title);

@@ -10,6 +10,8 @@ use Illuminate\Validation\ValidationException;
 
 class GuestLoginCodes
 {
+    private const VALID_MINUTES = 10;
+
     public function send(Store $session, string $email): void
     {
         $key = 'guest-code:'.hash('sha256', $email);
@@ -19,9 +21,12 @@ class GuestLoginCodes
         RateLimiter::hit($key, 600);
         $code = (string) random_int(100000, 999999);
         // The challenge is bound to the browser that requested the email.
-        $session->put('guest_challenge', ['email' => $email, 'hash' => Hash::make($code), 'until' => now()->addMinutes(10)->timestamp, 'attempts' => 0]);
-        Mail::raw('Код для входа в Байкал Шале: '.$code.'. Действует 10 минут.', fn ($m) => $m->to($email)->subject('Код для входа в Байкал Шале'));
-
+        $session->put('guest_challenge', ['email' => $email, 'hash' => Hash::make($code), 'until' => now()->addMinutes(self::VALID_MINUTES)->timestamp, 'attempts' => 0]);
+        Mail::send(
+            ['html' => 'emails.guest-login-code', 'text' => 'emails.guest-login-code-text'],
+            ['code' => $code, 'minutes' => self::VALID_MINUTES],
+            fn ($message) => $message->to($email)->subject('Код для входа в Байкал Шале'),
+        );
     }
 
     public function verify(Store $session, string $code): void
