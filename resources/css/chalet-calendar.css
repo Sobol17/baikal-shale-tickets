@@ -327,7 +327,11 @@
 .chalet-inventory :is(th, td):last-child {
     width: 64px;
     padding: 4px 8px;
-    text-align: center;
+}
+
+.chalet-inventory td .fi-modal-trigger {
+    display: grid;
+    justify-items: center;
 }
 
 .chalet-inventory tbody tr:last-child > * {
