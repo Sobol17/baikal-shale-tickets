@@ -132,3 +132,26 @@ it('separates the calendar, inventory and repair tasks', function () {
     $this->get(route($page, ['tab' => 'manual']))->assertOk()->assertSee('Имя и фамилия')->assertSee('Число гостей');
     $this->get(route($page, ['tab' => 'manual', 'kind' => 'maintenance']))->assertOk()->assertSee('Закрыть на ремонт')->assertDontSee('Имя и фамилия');
 });
+
+it('shows occupied nights across months and leaves the departure day free', function () {
+    $page = 'filament.admin.pages.chalet-calendar';
+    $this->travelTo(Carbon::parse('2028-01-28 12:00:00', 'Asia/Irkutsk'));
+    $this->post(route('chalet.manual'), [
+        ...$this->terms, 'source' => 'manual', 'name' => 'Анна', 'residents' => 2,
+        'arrival' => '2028-01-31', 'departure' => '2028-02-02',
+    ])->assertSessionHasNoErrors();
+
+    $this->get(route($page, ['week' => '2028-01-31']))
+        ->assertOk()
+        ->assertSee('Январь 2028')
+        ->assertSee('Бронь · Анна · 101 · 2028-01-31');
+
+    $this->get(route($page, ['month' => 2, 'year' => 2028]))
+        ->assertOk()
+        ->assertSee('Февраль 2028')
+        ->assertSee('datetime="2028-02-29"', false)
+        ->assertSee('Бронь · Анна · 101 · 2028-02-01')
+        ->assertDontSee('Бронь · Анна · 101 · 2028-02-02')
+        ->assertSee('Добавить бронь · 101 · 2028-02-02')
+        ->assertDontSee('datetime="2028-03-01"', false);
+});

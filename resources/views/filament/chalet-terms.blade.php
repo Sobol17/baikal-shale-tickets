@@ -8,7 +8,7 @@
     @error('rooms')<small>{{ $message }}</small>@enderror
 </fieldset>
 <label>Заезд<input required name="arrival" type="date"
-        value="{{ old('arrival', request('arrival') ?? ($existing?->arrival ?? ($stay->arrival ?? $days->first()))) }}"></label>
+        value="{{ old('arrival', request('arrival') ?? ($existing?->arrival ?? ($stay->arrival ?? $defaultArrival))) }}"></label>
 <label>Выезд<input required name="departure" type="date"
         value="{{ old('departure', request('departure') ?? ($existing?->departure ?? ($stay->departure ?? ''))) }}">@error('departure')<small>{{ $message }}</small>@enderror</label>
 @if($repair ?? false)

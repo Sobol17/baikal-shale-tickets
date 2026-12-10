@@ -1,19 +1,17 @@
 <x-filament-panels::page>
     @vite('resources/css/chalet-calendar.css')
-    @php
-        $tab = $selected ? 'selected' : request('tab', request('room') ? 'manual' : 'week');
-        $tab = $selected || in_array($tab, ['week','manual','rooms','register'], true) ? $tab : 'week';
-    @endphp
     <div class="chalet">
         <nav class="desk-nav" aria-label="Управление проживанием">
-            @foreach (['week'=>'Календарь', 'manual'=>'Новая запись', 'register'=>'Все брони', 'rooms'=>'Номерной фонд'] as $key => $title)
-                <a href="?tab={{ $key }}&week={{ $days->first() }}" @if($tab === $key) aria-current="page" @endif>{{ $title }}</a>
+            @foreach (['calendar' => 'Календарь', 'manual' => 'Новая запись', 'register' => 'Все брони', 'rooms' => 'Номерной фонд'] as $key => $title)
+                @php($active = $key === $tab || ($key === 'calendar' && $tab === 'selected'))
+                <x-filament::link :href="$calendarUrl(['tab' => $key])" :color="$active ? 'primary' : 'gray'"
+                    :aria-current="$active ? 'page' : null">{{ $title }}</x-filament::link>
             @endforeach
         </nav>
         @include('guest.feedback')
         @switch($tab)
             @case('selected')
-                <a href="?week={{ $days->first() }}">← К календарю</a>
+                <x-filament::link :href="$calendarUrl()" color="gray" icon="heroicon-m-arrow-left">К календарю</x-filament::link>
                 @include('filament.chalet-selected')
                 @break
             @case('manual')
@@ -33,7 +31,7 @@
                 </section>
                 @break
             @default
-                @include('filament.chalet-week')
+                @include('filament.chalet-month')
         @endswitch
     </div>
 </x-filament-panels::page>

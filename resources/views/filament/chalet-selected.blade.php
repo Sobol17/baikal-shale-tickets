@@ -11,9 +11,9 @@
     @if ($suggestions)
         <h3>Ближайшие свободные даты</h3>
         @foreach ($suggestions as $option)
-            <p><a
-                    href="?stay={{ $selected->id }}&week={{ $option['arrival'] }}&arrival={{ $option['arrival'] }}&departure={{ $option['departure'] }}#selected">{{ $option['arrival'] }}
-                    — {{ $option['departure'] }}</a> ·
+            <p><x-filament::link :href="$calendarUrl(['stay' => $selected->id, 'arrival' => $option['arrival'], 'departure' => $option['departure']]).'#selected'">
+                    {{ $option['arrival'] }} — {{ $option['departure'] }}
+                </x-filament::link> ·
                 {{ $option['available']->pluck('name')->join(', ') }}</p>
         @endforeach
     @endif
@@ -30,13 +30,16 @@
                 <label><input type="checkbox" name="consent" value="1"> Изменения согласованы с
                     гостем</label>
             @endif
-            <button name="mode" value="offer">Сохранить условия</button>
+            <div class="desk-actions"><x-filament::button type="submit" name="mode" value="offer">Сохранить условия</x-filament::button></div>
         </form>
         <form class="desk-form" method="post" action="{{ route('chalet.change', $selected) }}">@csrf
-            @if (!$selected->confirmed())
-                <button name="mode" value="unavailable">Сообщить, что мест нет</button>
-            @endif
-            <button name="mode" value="cancel-stay" onclick="return confirm('Отменить это проживание?')">Отменить проживание</button>
+            <div class="desk-actions">
+                @if (!$selected->confirmed())
+                    <x-filament::button type="submit" name="mode" value="unavailable" color="gray">Сообщить, что мест нет</x-filament::button>
+                @endif
+                <x-filament::button type="submit" name="mode" value="cancel-stay" color="danger" outlined
+                    onclick="return confirm('Отменить это проживание?')">Отменить проживание</x-filament::button>
+            </div>
         </form>
         <details @if(old('mode') === 'contact') open @endif>
             <summary>Исправить контакты</summary>
@@ -44,8 +47,8 @@
                 <label>ФИО<input name="name" required
                         value="{{ old('name', $selected->name) }}"></label><label>Телефон<input name="phone"
                         value="{{ old('phone', $selected->phone) }}"></label><label>Почта<input name="email"
-                        type="email" value="{{ old('email', $selected->email) }}"></label><button name="mode"
-                    value="contact">Сохранить</button>
+                        type="email" value="{{ old('email', $selected->email) }}"></label>
+                <div class="desk-actions"><x-filament::button type="submit" name="mode" value="contact">Сохранить</x-filament::button></div>
             </form>
         </details>
     @endif
