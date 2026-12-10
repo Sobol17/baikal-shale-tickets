@@ -261,6 +261,99 @@
     white-space: nowrap;
 }
 
+.chalet-inventory {
+    display: grid;
+    min-width: 0;
+    gap: 16px;
+}
+
+.chalet-inventory__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.chalet-inventory__list,
+.chalet-inventory__empty {
+    border: 1px solid var(--desk-line);
+    border-radius: 12px;
+}
+
+.chalet-inventory__empty {
+    display: grid;
+    justify-items: center;
+    gap: 10px;
+    padding: 32px 16px;
+    color: var(--desk-muted);
+    font-size: .875rem;
+}
+
+.chalet-inventory__empty .fi-icon {
+    width: 26px;
+    height: 26px;
+}
+
+.chalet-inventory table {
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+    text-align: start;
+    font-size: .875rem;
+}
+
+.chalet-inventory :is(th, td) {
+    padding: 8px 16px;
+    border-bottom: 1px solid var(--desk-line);
+    text-align: start;
+}
+
+.chalet-inventory thead th {
+    padding-block: 12px;
+    color: var(--desk-muted);
+    font-weight: 550;
+}
+
+.chalet-inventory tbody th {
+    overflow-wrap: anywhere;
+    font-weight: 600;
+}
+
+.chalet-inventory :is(th, td):nth-child(2) {
+    width: 136px;
+}
+
+.chalet-inventory :is(th, td):last-child {
+    width: 64px;
+    padding: 4px 8px;
+    text-align: center;
+}
+
+.chalet-inventory tbody tr:last-child > * {
+    border-bottom: 0;
+}
+
+.chalet-room-form {
+    display: grid;
+    gap: 16px;
+}
+
+.chalet-room-form__field {
+    display: grid;
+    gap: 6px;
+}
+
+.chalet-room-form__field label {
+    font-weight: 600;
+    font-size: .875rem;
+}
+
+.chalet-room-form__field p {
+    color: var(--desk-muted);
+    font-size: .8125rem;
+}
+
 .chalet-requests {
     display: grid;
     gap: 10px;
@@ -343,12 +436,6 @@
     font-weight: 600;
 }
 
-.desk-room {
-    border-top: 1px solid var(--desk-line);
-    padding-bottom: 8px;
-}
-
-.desk-room span,
 .desk-panel > p,
 .desk-entry > span:not(.fi-badge) {
     color: var(--desk-muted);
@@ -386,6 +473,19 @@
 @media (max-width: 640px) {
     .chalet .fi-btn {
         min-height: 44px;
+    }
+
+    .chalet-inventory :is(th, td) {
+        padding-inline: 10px;
+    }
+
+    .chalet-inventory :is(th, td):nth-child(2) {
+        width: 112px;
+    }
+
+    .chalet-inventory tbody .fi-icon-btn {
+        width: 44px;
+        height: 44px;
     }
 
     .chalet-calendar__period .fi-btn {

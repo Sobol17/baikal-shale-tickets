@@ -8,7 +8,9 @@
                     :aria-current="$active ? 'page' : null">{{ $title }}</x-filament::link>
             @endforeach
         </nav>
-        @include('guest.feedback')
+        @unless ($tab === 'rooms' && old('room_key'))
+            @include('guest.feedback')
+        @endunless
         @switch($tab)
             @case('selected')
                 <x-filament::link :href="$calendarUrl()" color="gray" icon="heroicon-m-arrow-left">К календарю</x-filament::link>

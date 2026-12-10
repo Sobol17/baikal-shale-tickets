@@ -6,6 +6,7 @@ use App\Modules\Stays\Models\Room;
 use App\Modules\Stays\Models\Stay;
 use App\Modules\Stays\RoomInventory;
 use App\Modules\Stays\StayWorkflow;
+use Filament\Notifications\Notification;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -38,7 +39,9 @@ class ChaletAdminController extends Controller
         $data = $request->validate(['name' => ['required', 'string', 'max:255', Rule::unique('rooms')->ignore($room?->id)], 'capacity' => 'required|integer|min:1|max:999']);
         $inventory->save($room, $data);
 
-        return redirect()->route('filament.admin.pages.chalet-calendar', ['tab' => 'rooms'])->with('status', 'Номер сохранён.');
+        Notification::make()->title('Номер сохранён')->success()->send();
+
+        return redirect()->route('filament.admin.pages.chalet-calendar', ['tab' => 'rooms']);
     }
 
     public function change(Request $request, Stay $stay, StayWorkflow $workflow): RedirectResponse
